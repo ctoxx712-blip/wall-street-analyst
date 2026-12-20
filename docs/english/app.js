@@ -55,6 +55,20 @@ document.body.appendChild(toastEl);
 let toastT = 0;
 function toast(msg) { toastEl.textContent = msg; toastEl.style.display = "block"; clearTimeout(toastT); toastT = setTimeout(() => { toastEl.style.display = "none"; }, 3200); }
 
+/* ---------------- keep the big card words on one line ---------------- */
+// Shrinks each visible .icard .word until it fits its line (never below 18px).
+function fitWords() {
+  document.querySelectorAll(".icard .word").forEach(el => {
+    el.style.fontSize = "";
+    if (!el.clientWidth) return;                 // hidden view: fitted when shown
+    let size = parseFloat(getComputedStyle(el).fontSize);
+    while (el.scrollWidth > el.clientWidth + 1 && size > 18) { size -= 2; el.style.fontSize = size + "px"; }
+  });
+}
+let fitT = 0;
+addEventListener("resize", () => { clearTimeout(fitT); fitT = setTimeout(fitWords, 100); });
+document.fonts?.ready?.then(fitWords);
+
 /* ---------------- Claude capabilities (when hosted on claude.ai) ---------------- */
 const inClaude = !!(window.claude && typeof window.claude.use === "function");
 const cap = { sample: undefined, tts: null, dict: null };
@@ -273,6 +287,7 @@ function renderToday() {
   $("fXp").textContent = S.xp;
   const w = D.words[hashOf(dayKey()) % D.words.length];
   $("wotd").innerHTML = wordCard(w, "Word of the day");
+  fitWords();
 
   const { due, fresh } = dueInfo();
   const tasks = [
@@ -319,7 +334,8 @@ function nextLabel(g) {
   const days = g === 1 ? 0 : g === 2 ? 1 : INT[Math.min(6, b + (g === 3 ? 1 : 2))];
   return days === 0 ? "again soon" : days === 1 ? "1 day" : `${days} days`;
 }
-function renderCard() {
+function renderCard() { drawCard(); fitWords(); }
+function drawCard() {
   const total = Q.done + Q.queue.length + (Q.cur ? 1 : 0);
   $("studyBar").style.width = total ? `${Q.done / total * 100}%` : "100%";
   const c = Q.cur;
@@ -1103,6 +1119,7 @@ function route() {
   $("nav").querySelectorAll("a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + v));
   if (v === "today") renderToday();
   if (v === "words") { if (!Q) buildQueue(); renderWordList(); }
+  fitWords();
   if (v === "grammar" && !QZ) newQuiz();
   stopSpeech();
   if (v === "read") renderRead();
