@@ -1,5 +1,5 @@
 /* Offline cache for the installed app. Bump VERSION when files change. */
-const VERSION = "daily-english-v1";
+const VERSION = "daily-english-v2";
 const FILES = ["./", "./index.html", "./app.js", "./data.js", "./icon.svg", "./manifest.webmanifest"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => {

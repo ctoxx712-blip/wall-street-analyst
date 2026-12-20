@@ -201,5 +201,206 @@ window.EN_DATA = {
     "Write a review of a restaurant or café you like.",
     "Describe your daily routine on a typical workday.",
     "What are the advantages and disadvantages of working from home?"
+  ],
+
+  /* Reading passages. gloss words must appear in the text exactly (any case).
+     In each question the correct option is listed first; the app shuffles them. */
+  passages: [
+    {
+      id: "move", title: "Moving to a New City", lv: "A2", t: "Everyday",
+      paras: [
+        "Mei is twenty-four years old. Last month, she moved from a small town to a big city for a new job. Her new apartment is small, but it is bright and close to the train station.",
+        "The first week was difficult. Mei didn't know anyone, and she often got lost on the way to work. One evening, she was so tired that she ate dinner alone in front of the TV and felt homesick.",
+        "On Saturday, her neighbor knocked on the door. His name was Tom, and he brought a plate of homemade cookies. Tom showed Mei a cheap supermarket, a quiet park and a café with free Wi-Fi.",
+        "Now Mei feels much better. She still misses her family, but she calls them every Sunday. She has also joined a running club, and she is starting to make friends."
+      ],
+      gloss: [
+        { w: "homesick", d: "sad because you are away from home", zh: "想家" },
+        { w: "knocked", d: "hit a door to make a sound", zh: "敲（門）" },
+        { w: "homemade", d: "made at home, not bought in a shop", zh: "自家製" },
+        { w: "misses", d: "feels sad because someone is not with her", zh: "想念" },
+        { w: "joined", d: "became a member of a group", zh: "加入" }
+      ],
+      qs: [
+        { q: "Why did Mei move to the city?", o: ["For a new job", "To study at university", "To live with her family", "To join a running club"], why: "Paragraph 1: she moved to a big city for a new job." },
+        { q: "How did Mei feel in her first week?", o: ["Lonely and tired", "Excited and relaxed", "Angry with her boss", "Bored at work"], why: "Paragraph 2: she didn't know anyone, she was tired, and she felt homesick." },
+        { q: "What did Tom bring?", o: ["Cookies he made himself", "A map of the city", "Flowers from the park", "Coffee from a café"], why: "Paragraph 3: he brought a plate of homemade cookies." },
+        { q: "What does Mei do every Sunday?", o: ["She calls her family", "She goes running", "She visits Tom", "She works at a café"], why: "Paragraph 4: she calls them every Sunday." },
+        { q: "Which sentence is true?", o: ["Mei is starting to make friends.", "Mei's apartment is far from the station.", "Mei never gets lost.", "Tom works with Mei."], why: "The last sentence says she is starting to make friends. Her apartment is close to the station." }
+      ]
+    },
+    {
+      id: "market", title: "The Saturday Market", lv: "A2", t: "Everyday",
+      paras: [
+        "Every Saturday morning, there is a market in the main square of our town. It opens at seven o'clock and closes at one. Farmers from nearby villages come to sell fruit, vegetables, eggs and fresh bread.",
+        "My grandmother loves the market. She says the vegetables taste better than the ones in the supermarket, and they are often cheaper. She always brings her own bags because she doesn't want to use plastic.",
+        "I like the market for a different reason: the food stalls. There is a man who makes the best pancakes I have ever eaten. Last week, I waited in line for twenty minutes to buy one, but it was worth it.",
+        "The market is also a social place. People stop to chat with friends, and children play near the fountain. For many people in our town, Saturday morning is the best part of the week."
+      ],
+      gloss: [
+        { w: "square", d: "an open area in the center of a town", zh: "廣場" },
+        { w: "nearby", d: "not far away", zh: "附近的" },
+        { w: "stalls", d: "small tables or shops at a market", zh: "攤位" },
+        { w: "worth it", d: "good enough to make the time or money a good choice", zh: "值得" },
+        { w: "chat", d: "to talk in a friendly, informal way", zh: "閒聊" }
+      ],
+      qs: [
+        { q: "When does the market close?", o: ["At one o'clock", "At seven o'clock", "In the evening", "On Sunday morning"], why: "Paragraph 1: it opens at seven o'clock and closes at one." },
+        { q: "Why does the grandmother bring her own bags?", o: ["She doesn't want to use plastic", "The market has no bags", "Her bags are bigger", "She sells vegetables"], why: "Paragraph 2: she doesn't want to use plastic." },
+        { q: "What does the writer like most about the market?", o: ["The food stalls", "The cheap vegetables", "The fountain", "Talking to farmers"], why: "Paragraph 3: \"I like the market for a different reason: the food stalls.\"" },
+        { q: "\"It was worth it\" means the writer…", o: ["was happy they waited for the pancake", "paid too much money", "didn't like waiting", "will not go back"], why: "Worth it means the result was good enough to justify the wait." },
+        { q: "What is the main idea of the text?", o: ["The market is a popular place to shop and meet people", "Supermarkets are better than markets", "The writer's grandmother is a farmer", "Pancakes are the most popular food in town"], why: "The text describes shopping, food and the social side of the market." }
+      ]
+    },
+    {
+      id: "forget", title: "Why We Forget New Words", lv: "B1", t: "Learning",
+      paras: [
+        "Have you ever learned a new word, felt sure you knew it, and then forgotten it a few days later? You are not alone. Forgetting is a normal part of how memory works.",
+        "In the 1880s, the German psychologist Hermann Ebbinghaus tested his own memory by learning lists of nonsense syllables. He found that he forgot much of what he had learned within the first day, and then forgot more slowly after that. This pattern is often called the forgetting curve.",
+        "The good news is that each time we review information, we forget it more slowly. That is why many learners use spaced repetition: they review a word just before they are likely to forget it, and the gaps between reviews get longer each time, from one day to a few days, then a week, and so on.",
+        "Another useful tip is to learn words in context. A word in a sentence, such as \"I was exhausted after the long flight,\" is easier to remember than the word \"exhausted\" on its own. Saying new words aloud and using them in your own sentences also helps them stick."
+      ],
+      gloss: [
+        { w: "psychologist", d: "a scientist who studies the mind and behavior", zh: "心理學家" },
+        { w: "nonsense", d: "having no meaning", zh: "無意義的" },
+        { w: "pattern", d: "a regular way that something happens", zh: "規律；模式" },
+        { w: "review", d: "to study something again", zh: "溫習" },
+        { w: "context", d: "the words around a word that help show its meaning", zh: "語境；上下文" },
+        { w: "stick", d: "(informal) to stay in your memory", zh: "記住" }
+      ],
+      qs: [
+        { q: "What did Ebbinghaus discover?", o: ["We forget quickly at first and then more slowly", "We never forget words we learn", "We forget slowly at first and then quickly", "Memory improves without practice"], why: "Paragraph 2: he forgot much in the first day, then forgot more slowly." },
+        { q: "In spaced repetition, the time between reviews…", o: ["gets longer each time", "stays the same", "gets shorter each time", "is always one week"], why: "Paragraph 3: the gaps between reviews get longer each time." },
+        { q: "Why is learning words in context helpful?", o: ["Words in sentences are easier to remember", "It is faster than using flashcards", "You don't need to review", "It teaches grammar rules"], why: "Paragraph 4: a word in a sentence is easier to remember than the word on its own." },
+        { q: "In paragraph 4, \"stick\" means…", o: ["stay in your memory", "become difficult", "attach to paper", "stop working"], why: "Here stick is informal: the words stay in your memory." },
+        { q: "What is the writer's main purpose?", o: ["To explain why we forget words and how to remember them", "To tell the life story of Ebbinghaus", "To argue that flashcards are useless", "To compare German and English"], why: "The text explains forgetting and then gives tips for remembering." }
+      ]
+    },
+    {
+      id: "interview", title: "An Interview I Will Never Forget", lv: "B1", t: "Work",
+      paras: [
+        "I was twenty-two when I went to my first real job interview. I had prepared for days. I had researched the company, practiced my answers in front of a mirror, and ironed my best shirt the night before.",
+        "On the morning of the interview, everything went wrong. My alarm didn't go off, the bus was late, and it started to rain heavily. I arrived fifteen minutes late, wet and out of breath.",
+        "I was sure I had lost my chance. But instead of being annoyed, the interviewer smiled and handed me a towel. \"Don't worry,\" she said. \"Take a minute. The weather has been terrible all morning.\"",
+        "Her kindness helped me relax, and the interview went better than I expected. At the end, she told me that how a person handles a bad situation is just as important as their experience. A week later, I got the job. Since then, I have always tried to treat nervous people the way she treated me."
+      ],
+      gloss: [
+        { w: "researched", d: "found information about something", zh: "研究；調查" },
+        { w: "ironed", d: "made clothes smooth with a hot iron", zh: "熨（衣服）" },
+        { w: "out of breath", d: "breathing quickly after running or hurrying", zh: "上氣不接下氣" },
+        { w: "annoyed", d: "a little angry", zh: "惱怒" },
+        { w: "handles", d: "deals with", zh: "處理" },
+        { w: "treat", d: "to behave toward someone in a certain way", zh: "對待" }
+      ],
+      qs: [
+        { q: "How did the writer prepare for the interview?", o: ["By researching the company and practicing answers", "By asking a friend to drive them", "By visiting the office the day before", "By buying a new suit"], why: "Paragraph 1: they researched the company and practiced answers in front of a mirror." },
+        { q: "Which problem is NOT mentioned?", o: ["The writer forgot their documents", "The alarm didn't go off", "The bus was late", "It rained heavily"], why: "Paragraph 2 mentions the alarm, the bus and the rain, but no documents." },
+        { q: "How did the interviewer react when the writer arrived late?", o: ["She was kind and understanding", "She was angry", "She canceled the interview", "She asked the writer to come back the next day"], why: "Paragraph 3: she smiled, handed over a towel and said \"Don't worry.\"" },
+        { q: "According to the interviewer, what is just as important as experience?", o: ["How a person handles a bad situation", "Arriving on time", "Wearing smart clothes", "Having a university degree"], why: "Paragraph 4 states this directly." },
+        { q: "What lesson did the writer learn?", o: ["To be kind to nervous people", "To always take a taxi", "Never to apply for jobs in the rain", "To prepare less"], why: "The last sentence: they treat nervous people the way she treated them." }
+      ]
+    },
+    {
+      id: "tea", title: "Tea Around the World", lv: "B1", t: "Culture",
+      paras: [
+        "Tea is one of the most popular drinks in the world. It comes from the leaves of a plant called Camellia sinensis, and people in China have been drinking it for thousands of years.",
+        "Tea slowly spread from China to other parts of Asia, and in the seventeenth century, Dutch traders brought it to Europe. At first it was very expensive, so only rich people could afford it. Over time it became cheaper, and in Britain it turned into an everyday drink, often served with milk.",
+        "Today, every region seems to have its own way of preparing tea. In Morocco, green tea is mixed with fresh mint and plenty of sugar. In India, many people drink masala chai, which is tea boiled with milk and spices. In Hong Kong, milk tea is made with strong black tea and evaporated milk, and it is often strained through a cloth bag that looks like a stocking.",
+        "Although the recipes are different, tea often plays a similar role: it is a way to welcome guests, take a break, or spend time with friends."
+      ],
+      gloss: [
+        { w: "spread", d: "moved to more places", zh: "傳播" },
+        { w: "traders", d: "people who buy and sell goods", zh: "商人" },
+        { w: "region", d: "a part of a country or of the world", zh: "地區" },
+        { w: "spices", d: "dried parts of plants used to add flavor to food", zh: "香料" },
+        { w: "strained", d: "poured through something to remove solid bits", zh: "過濾" },
+        { w: "role", d: "the purpose or job something has", zh: "角色；作用" }
+      ],
+      qs: [
+        { q: "Where did tea first come from?", o: ["China", "India", "Britain", "Morocco"], why: "Paragraph 1: people in China have been drinking it for thousands of years, and paragraph 2 says it spread from China." },
+        { q: "Why could only rich people drink tea in Europe at first?", o: ["It was very expensive", "It was against the law", "It was difficult to make", "Only rich people liked the taste"], why: "Paragraph 2: at first it was very expensive." },
+        { q: "What is special about tea in Morocco?", o: ["It is mixed with mint and sugar", "It is boiled with spices", "It is made with evaporated milk", "It is always drunk cold"], why: "Paragraph 3: green tea is mixed with fresh mint and plenty of sugar." },
+        { q: "What is Hong Kong milk tea made with?", o: ["Strong black tea and evaporated milk", "Green tea and mint", "Tea boiled with spices", "Herbal tea and honey"], why: "Paragraph 3 describes Hong Kong milk tea this way." },
+        { q: "According to the last paragraph, what do tea cultures have in common?", o: ["Tea is a way to welcome guests and spend time together", "Tea is always served with milk", "Tea is only drunk in the morning", "Tea is mostly drunk by rich people"], why: "The last paragraph: tea is a way to welcome guests, take a break or spend time with friends." }
+      ]
+    },
+    {
+      id: "remote", title: "Working From Home: Freedom or Isolation?", lv: "B2", t: "Work",
+      paras: [
+        "When offices around the world closed in 2020, millions of people suddenly started working from home. Some companies expected productivity to fall. Instead, many found that their employees got just as much done, and sometimes more.",
+        "For many workers, the benefits are obvious. Without a daily commute, they save time and money, and they can organize their day around their own schedules. Parents can be at home when their children return from school, and people no longer need to live close to an expensive city center.",
+        "However, remote work has its drawbacks. Some employees say they feel isolated and miss the casual conversations that happen in an office kitchen. Others find it hard to switch off, because their home has become their workplace. Managers, meanwhile, worry that new staff learn more slowly when they cannot watch experienced colleagues at work.",
+        "As a result, many organizations have settled on a hybrid model, in which people spend part of the week in the office and part at home. Whether this compromise will last remains to be seen, but it is clear that the traditional nine-to-five office day has changed for good."
+      ],
+      gloss: [
+        { w: "productivity", d: "the amount of work that is produced", zh: "生產力" },
+        { w: "commute", d: "the regular journey to and from work", zh: "通勤" },
+        { w: "drawbacks", d: "disadvantages", zh: "缺點" },
+        { w: "isolated", d: "alone and without contact with other people", zh: "孤立" },
+        { w: "switch off", d: "to stop thinking about work and relax", zh: "放鬆；不再想工作" },
+        { w: "hybrid", d: "a mix of two different things", zh: "混合（模式）" },
+        { w: "compromise", d: "a solution in which each side gets part of what it wants", zh: "折衷" },
+        { w: "for good", d: "permanently", zh: "永久地" }
+      ],
+      qs: [
+        { q: "What did many companies discover after 2020?", o: ["Employees at home were often just as productive", "Productivity fell sharply", "Most workers wanted to return to the office", "Offices became more expensive"], why: "Paragraph 1: many found that employees got just as much done, and sometimes more." },
+        { q: "Which of these is mentioned as a benefit of working from home?", o: ["Saving time by not commuting", "Earning a higher salary", "Having more meetings", "Learning faster from colleagues"], why: "Paragraph 2: without a daily commute, they save time and money." },
+        { q: "Why do some people find it hard to \"switch off\"?", o: ["Their home has become their workplace", "Their computers are always on", "Their managers call them at night", "They work longer hours in the office"], why: "Paragraph 3 gives this reason directly." },
+        { q: "What worry do managers have?", o: ["New staff may learn more slowly", "Employees may move abroad", "Offices may become too crowded", "Workers may ask for more money"], why: "Paragraph 3: new staff learn more slowly when they cannot watch experienced colleagues." },
+        { q: "What does \"for good\" mean in the last sentence?", o: ["permanently", "in a positive way", "for a short time", "by accident"], why: "For good is an idiom meaning forever or permanently." },
+        { q: "What is the writer's attitude?", o: ["Balanced: they describe both advantages and disadvantages", "Strongly against remote work", "Strongly in favor of remote work", "Not interested in the topic"], why: "Paragraph 2 covers benefits and paragraph 3 covers drawbacks." }
+      ]
+    },
+    {
+      id: "habits", title: "The Power of Small Habits", lv: "B2", t: "Lifestyle",
+      paras: [
+        "Most people who decide to change their lives aim for something big: running a marathon, learning a language in six months, or never eating sugar again. Unfortunately, big goals often fail, not because people are lazy, but because the change is too sudden to keep up.",
+        "An alternative approach is to start with habits so small that they seem almost too easy. Instead of promising to exercise for an hour every day, you might commit to doing five push-ups after brushing your teeth. Instead of studying English for two hours, you could learn three new words with your morning coffee.",
+        "This works for two reasons. First, a tiny habit requires very little willpower, so you are much more likely to do it even on a busy or stressful day. Second, linking the new habit to something you already do, such as making coffee, gives your brain a clear reminder.",
+        "Over time, small habits tend to grow naturally. Five push-ups become fifteen; three words become ten. More importantly, each small success builds your confidence and changes how you see yourself. You stop being someone who is \"trying to learn English\" and become someone who studies English every day."
+      ],
+      gloss: [
+        { w: "aim for", d: "to try to achieve", zh: "以…為目標" },
+        { w: "keep up", d: "to continue doing something", zh: "堅持" },
+        { w: "alternative", d: "another possible choice", zh: "另一種（選擇）" },
+        { w: "commit to", d: "to promise to do something", zh: "承諾" },
+        { w: "willpower", d: "the ability to control yourself and do difficult things", zh: "意志力" },
+        { w: "linking", d: "connecting", zh: "連結" }
+      ],
+      qs: [
+        { q: "According to the writer, why do big goals often fail?", o: ["The change is too sudden to keep up", "People are lazy", "The goals are too boring", "People don't write them down"], why: "Paragraph 1: not because people are lazy, but because the change is too sudden." },
+        { q: "Which is an example of a small habit from the text?", o: ["Learning three new words with your morning coffee", "Running a marathon", "Studying English for two hours", "Never eating sugar again"], why: "Paragraph 2 gives this as a small habit; the others are big goals." },
+        { q: "Why is linking a new habit to an existing one helpful?", o: ["It gives your brain a clear reminder", "It needs more willpower", "It makes the habit harder", "It saves money"], why: "Paragraph 3, the second reason." },
+        { q: "In paragraph 3, \"willpower\" is closest in meaning to…", o: ["self-control", "physical strength", "free time", "intelligence"], why: "Willpower is the ability to control yourself and do difficult things." },
+        { q: "What is the most important effect of small habits, according to the last paragraph?", o: ["They change how you see yourself", "They make you famous", "They completely replace big goals", "They stop being useful after a month"], why: "\"More importantly, each small success … changes how you see yourself.\"" }
+      ]
+    },
+    {
+      id: "multitask", title: "The Myth of Multitasking", lv: "C1", t: "Science",
+      paras: [
+        "Many of us take pride in our ability to multitask: answering emails during meetings, listening to podcasts while writing reports, or scrolling through our phones while watching a film. It feels efficient. Yet a growing body of research suggests that, for most tasks that require attention, what we call multitasking is really rapid task-switching.",
+        "Each time we shift our focus from one activity to another, the brain needs a moment to disengage from the first task and reorient itself to the second. These switches are usually brief, but they add up. Studies have found that people who switch frequently between tasks tend to take longer and make more errors than those who complete one task before starting the next.",
+        "There are exceptions. We can usually combine a highly automatic activity, such as walking, with a demanding one, such as holding a conversation. Problems arise when two tasks compete for the same mental resources, such as reading an article while trying to follow a conversation.",
+        "None of this means we should abandon modern technology. Rather, it suggests that the most productive approach may be to protect blocks of uninterrupted time for demanding work, silencing notifications and checking messages at set times instead of constantly. Paradoxically, by doing less at once, we may end up achieving more."
+      ],
+      gloss: [
+        { w: "take pride in", d: "to feel pleased and satisfied about something", zh: "以…為傲" },
+        { w: "body of research", d: "a large amount of research on a subject", zh: "大量研究" },
+        { w: "disengage", d: "to stop being involved in something", zh: "抽離" },
+        { w: "reorient", d: "to change your focus or direction", zh: "重新調整方向" },
+        { w: "arise", d: "to happen or appear", zh: "出現；產生" },
+        { w: "abandon", d: "to give up completely", zh: "放棄" },
+        { w: "uninterrupted", d: "without breaks or disturbance", zh: "不受打擾的" },
+        { w: "paradoxically", d: "in a way that seems contradictory but is true", zh: "矛盾的是" }
+      ],
+      qs: [
+        { q: "According to the text, what is \"multitasking\" usually?", o: ["Rapid switching between tasks", "Doing two tasks with full attention at once", "A skill that only some people have", "A way to reduce errors"], why: "Paragraph 1: what we call multitasking is really rapid task-switching." },
+        { q: "What tends to happen when people switch frequently between tasks?", o: ["They take longer and make more errors", "They finish faster", "They become more creative", "They remember more"], why: "Paragraph 2 reports this finding." },
+        { q: "Which combination does the writer say is usually manageable?", o: ["Walking while holding a conversation", "Reading while following a conversation", "Writing an email during a meeting", "Watching a film while texting"], why: "Paragraph 3: an automatic activity like walking can be combined with a demanding one." },
+        { q: "In paragraph 2, \"they add up\" suggests that…", o: ["small delays become significant together", "the brain does mathematics", "switches get shorter over time", "tasks become easier"], why: "Add up means small amounts combine into a large total." },
+        { q: "What does the writer recommend?", o: ["Protecting blocks of time for demanding work", "Giving up modern technology", "Checking messages constantly", "Always doing two tasks at once"], why: "Paragraph 4 recommends protecting blocks of uninterrupted time." },
+        { q: "Why does the writer use the word \"paradoxically\"?", o: ["Doing less at once yet achieving more sounds contradictory", "Technology is dangerous", "Researchers disagree with each other", "Multitasking is impossible for everyone"], why: "A paradox is something that seems contradictory but is true." }
+      ]
+    }
   ]
 };

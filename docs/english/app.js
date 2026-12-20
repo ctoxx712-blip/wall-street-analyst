@@ -16,7 +16,7 @@ const sayBtn = (text, label) => `<button class="icon" data-say="${esc(text)}" ar
 
 /* ---------------- saved progress ---------------- */
 const KEY = "dailyEnglish.v1";
-const blank = () => ({ v: 1, xp: 0, goal: 30, zh: true, rate: 0.9, days: {}, srs: {}, quiz: { right: 0, total: 0 }, topics: [], updated: 0 });
+const blank = () => ({ v: 1, xp: 0, goal: 30, zh: true, rate: 0.9, days: {}, srs: {}, quiz: { right: 0, total: 0 }, topics: [], read: {}, aiRead: [], updated: 0 });
 let S = blank();
 try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(blank(), JSON.parse(raw)); } catch (e) { /* storage unavailable */ }
 
@@ -60,7 +60,11 @@ const inClaude = !!(window.claude && typeof window.claude.use === "function");
 const cap = { sample: undefined, tts: null, dict: null };
 let aiDeclined = false;
 if (inClaude) {
-  claude.use("tts").then(t => { cap.tts = t; }).catch(() => {});
+  claude.use("tts").then(t => {
+    cap.tts = t;
+    t?.onLine?.(({ id }) => markPara(id || null));
+    t?.onState?.(({ state }) => { if (state === "idle") markPara(null); });
+  }).catch(() => {});
   claude.use("dictation").then(d => { cap.dict = d; setupMic(); }).catch(() => {});
   claude.use("sample").then(s => { cap.sample = s; updateGate(); }).catch(() => { cap.sample = null; updateGate(); });
   Promise.all([claude.use("db"), claude.use("user")]).then(([db, user]) => initCloud(db, user)).catch(() => {});
@@ -114,6 +118,38 @@ async function speak(text, slow) {
     }
   }
   webSpeak(text, rate);
+}
+// Read several paragraphs in a row, highlighting each one as it is spoken.
+function markPara(id) {
+  document.querySelectorAll("p.para.now").forEach(p => p.classList.remove("now"));
+  if (id && /^rp-\d+$/.test(id)) $(id)?.classList.add("now");
+}
+function speakLong(paras) {
+  const rate = Number(S.rate) || 0.9;
+  if (cap.tts) {
+    cap.tts.speak(paras.map((text, i) => ({ text, id: "rp-" + i, language: "en", rate }))).catch(e => {
+      if (e?.code === "not_granted") { cap.tts = null; webLong(paras, rate); }
+    });
+    return;
+  }
+  webLong(paras, rate);
+}
+function webLong(paras, rate) {
+  const ss = window.speechSynthesis;
+  if (!ss) { toast("Audio isn't available in this browser."); return; }
+  ss.cancel();
+  paras.forEach((text, i) => {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-US"; u.rate = rate; if (voice) u.voice = voice;
+    u.onstart = () => markPara("rp-" + i);
+    if (i === paras.length - 1) u.onend = () => markPara(null);
+    ss.speak(u);
+  });
+}
+function stopSpeech() {
+  try { cap.tts?.stop?.(); } catch (e) { /* ignore */ }
+  window.speechSynthesis?.cancel();
+  markPara(null);
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-say]");
@@ -237,6 +273,7 @@ function renderToday() {
   const { due, fresh } = dueInfo();
   const tasks = [
     { href: "#words", title: "Review flashcards", sub: due + fresh ? `${due} to review, ${fresh} new` : "All caught up", done: t.cards >= 10 || (t.cards > 0 && due + fresh === 0) },
+    { href: "#read", title: "Read a passage", sub: "Answer its questions", done: (t.read || 0) >= 1 },
     { href: "#grammar", title: "Finish a quiz round", sub: `${Math.min(t.quiz, 8)} of 8 questions`, done: t.quiz >= 8 },
     { href: "#listen", title: "Do a dictation", sub: "Listen and type one sentence", done: t.listen >= 1 },
     { href: "#speak", title: "Say a sentence aloud", sub: "Practise pronunciation", done: t.speak >= 1 },
@@ -538,6 +575,11 @@ function updateGate() {
   const usable = m === "claude" || m === "key";
   $("chatSend").disabled = !usable || T.busy;
   $("wCheck").disabled = !usable || W.busy;
+  $("genForm").classList.toggle("hide", m === "off");
+  $("genBtn").disabled = m === "pending" || R.busy;
+  const GN = "To write new passages, first connect the AI tutor on the AI tutor page.";
+  if (m === "nokey") $("genNote").textContent = GN;
+  else if ($("genNote").textContent === GN) $("genNote").textContent = "";
   g.classList.toggle("hide", m === "claude");
   if (m === "pending") g.innerHTML = "Connecting to Claude…";
   else if (m === "off") g.innerHTML = "The AI tutor isn't available in this view. Flashcards, quizzes, listening and speaking all still work.";
@@ -748,8 +790,166 @@ $("tutorMode").addEventListener("click", e => {
   $("tWrite").classList.toggle("hide", b.dataset.m !== "write");
 });
 
+/* ================= READ ================= */
+const R = { lv: "", id: "", picks: {}, checked: false, opts: {}, busy: false };
+const allPassages = () => [...(Array.isArray(S.aiRead) ? S.aiRead : []), ...D.passages];
+const curPassage = () => allPassages().find(p => p.id === R.id);
+const escRe = x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const wc = p => tokens(p.paras.join(" ")).length;
+const fitsLv = p => !R.lv || p.lv === R.lv;
+function defaultPassage() {
+  const list = allPassages();
+  const p = list.find(x => fitsLv(x) && !S.read?.[x.id]) || list.find(fitsLv) || list[0];
+  return p ? p.id : "";
+}
+// Underline glossary words: first match of each, in plain text, never overlapping.
+function glossHtml(text, gloss, used) {
+  const hits = [];
+  gloss.forEach((g, k) => {
+    if (used.has(k) || !g?.w) return;
+    const m = new RegExp(`(^|[^A-Za-z])(${escRe(String(g.w))})(?![A-Za-z])`, "i").exec(text);
+    if (!m) return;
+    const a = m.index + m[1].length, b = a + m[2].length;
+    if (hits.some(h => a < h.b && b > h.a)) return;
+    hits.push({ a, b, k }); used.add(k);
+  });
+  hits.sort((x, y) => x.a - y.a);
+  let out = "", pos = 0;
+  for (const h of hits) { out += esc(text.slice(pos, h.a)) + `<button class="gl" data-gi="${h.k}">${esc(text.slice(h.a, h.b))}</button>`; pos = h.b; }
+  return out + esc(text.slice(pos));
+}
+function renderPassageList() {
+  const list = allPassages().filter(fitsLv);
+  $("plist").innerHTML = list.map(p => {
+    const r = S.read?.[p.id];
+    return `<button class="pcard${p.id === R.id ? " on" : ""}" data-p="${esc(p.id)}"><b>${esc(p.title)}</b>
+      <span>${esc(p.lv)} · ${esc(p.t || "")}${p.ai ? " · AI" : ""}</span>
+      <span>${r ? `Best score ${esc(r.best)}/${esc(r.of)}` : `${Math.max(1, Math.round(wc(p) / 120))} min read`}</span></button>`;
+  }).join("") || "<p>No passages at this level yet. Try writing one with AI below.</p>";
+  $("readLv").querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c.dataset.l === R.lv));
+}
+function renderRead() {
+  if (!curPassage()) { R.id = defaultPassage(); R.picks = {}; R.checked = false; R.opts = {}; }
+  renderPassageList();
+  const p = curPassage();
+  if (!p) { $("reader").innerHTML = ""; $("rQs").innerHTML = ""; return; }
+  const used = new Set(), gloss = p.gloss || [];
+  $("reader").innerHTML = `<p class="muted">${esc(p.lv)} · ${esc(p.t || "")} · ${wc(p)} words${p.ai ? " · written by AI" : ""}</p>
+    <h2 style="margin-top:6px">${esc(p.title)}</h2>
+    <div class="row" style="margin-top:14px"><button class="btn red" id="rListen">${SPK} Listen</button><button class="btn soft" id="rStop">Stop</button>
+    ${p.ai ? '<button class="btn soft" id="rDel">Delete this passage</button>' : ""}</div>
+    ${p.paras.map((t, i) => `<p class="para" id="rp-${i}">${glossHtml(t, gloss, used)}</p>`).join("")}
+    <div class="note" id="glossBox" style="margin-top:20px">${gloss.length ? "Tap an underlined word to see what it means." : "Tap Listen to hear the passage read aloud."}</div>`;
+  $("rListen").onclick = () => speakLong(p.paras);
+  $("rStop").onclick = stopSpeech;
+  if (p.ai) $("rDel").onclick = () => {
+    S.aiRead = S.aiRead.filter(x => x.id !== p.id); delete S.read[p.id]; save();
+    R.id = ""; stopSpeech(); renderRead(); toast("Passage deleted");
+  };
+  p.qs.forEach((q, i) => { if (!R.opts[i]) R.opts[i] = shuffle(q.o); });
+  $("rQs").innerHTML = `<h3>Questions</h3><p class="muted small" style="margin-top:4px">Answer all ${p.qs.length}, then check. You can look back at the text.</p>
+    ${p.qs.map((q, i) => `<div class="qblock" data-q="${i}"><p><b>${i + 1}.</b> ${esc(q.q)}</p>
+      <div class="opts">${R.opts[i].map((o, k) => `<button class="opt" data-k="${k}">${esc(o)}</button>`).join("")}</div><div class="qwhy"></div></div>`).join("")}
+    <div class="row" style="margin-top:8px"><button class="btn red" id="rCheck">Check answers</button></div>
+    <div id="rScore" style="margin-top:14px"></div>`;
+  $("rCheck").onclick = checkReading;
+  paintReading();
+}
+function paintReading() {
+  const p = curPassage(); if (!p) return;
+  $("rQs").querySelectorAll(".qblock").forEach(blk => {
+    const i = Number(blk.dataset.q), q = p.qs[i], ans = q.o[q.a || 0];
+    blk.querySelectorAll(".opt").forEach(b => {
+      const k = Number(b.dataset.k), txt = R.opts[i][k];
+      b.classList.toggle("picked", !R.checked && R.picks[i] === k);
+      b.classList.toggle("right", R.checked && txt === ans);
+      b.classList.toggle("wrong", R.checked && R.picks[i] === k && txt !== ans);
+      b.disabled = R.checked;
+    });
+    const ok = R.opts[i][R.picks[i]] === ans;
+    blk.querySelector(".qwhy").innerHTML = R.checked
+      ? `<div class="why" style="margin-top:10px"><b style="color:${ok ? "var(--ok)" : "var(--bad)"}">${ok ? "Correct." : "Answer: " + esc(ans) + "."}</b> ${esc(q.why || "")}</div>` : "";
+  });
+  $("rCheck").classList.toggle("hide", R.checked);
+}
+function checkReading() {
+  const p = curPassage(); if (!p || R.checked) return;
+  const left = p.qs.length - Object.keys(R.picks).length;
+  if (left > 0) { toast(`Answer every question first (${left} left).`); return; }
+  R.checked = true;
+  const right = p.qs.filter((q, i) => R.opts[i][R.picks[i]] === q.o[q.a || 0]).length, n = p.qs.length;
+  const prev = S.read[p.id];
+  S.read[p.id] = { best: Math.max(right, prev?.best || 0), of: n };
+  award(Math.max(1, right * 2), "read");
+  paintReading();
+  const list = allPassages().filter(fitsLv), next = list[(list.findIndex(x => x.id === p.id) + 1) % list.length];
+  $("rScore").innerHTML = `<p class="score" style="font-size:52px">${right}/${n}</p>
+    <p class="big" style="margin-top:6px">${right === n ? "Perfect! You understood everything." : right >= n * 0.6 ? "Good reading. Check the explanations above." : "Read it again slowly, then try once more."}</p>
+    <div class="row" style="margin-top:12px"><button class="btn soft" id="rRetry">Try again</button>${next && next.id !== p.id ? '<button class="btn red" id="rNext">Next passage</button>' : ""}</div>`;
+  $("rRetry").onclick = () => { R.picks = {}; R.checked = false; R.opts = {}; renderRead(); };
+  if ($("rNext")) $("rNext").onclick = () => { selectPassage(next.id); window.scrollTo(0, 0); };
+  renderPassageList();
+}
+function selectPassage(id) { stopSpeech(); R.id = id; R.picks = {}; R.checked = false; R.opts = {}; renderRead(); }
+$("rQs").addEventListener("click", e => {
+  const b = e.target.closest(".opt"); if (!b || R.checked) return;
+  R.picks[Number(b.closest(".qblock").dataset.q)] = Number(b.dataset.k);
+  paintReading();
+});
+$("reader").addEventListener("click", e => {
+  const b = e.target.closest(".gl"); if (!b) return;
+  const g = curPassage()?.gloss?.[Number(b.dataset.gi)]; if (!g) return;
+  document.querySelectorAll(".gl.on").forEach(x => x.classList.remove("on")); b.classList.add("on");
+  $("glossBox").innerHTML = `<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><p class="big">${esc(g.w)}</p>${sayBtn(g.w)}</div>
+    <p style="margin-top:4px">${esc(g.d)}</p>${S.zh && g.zh ? `<p style="margin-top:4px;color:var(--red);font-weight:600">${esc(g.zh)}</p>` : ""}`;
+  speak(g.w);
+});
+$("plist").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (b) selectPassage(b.dataset.p); });
+$("readLv").addEventListener("click", e => {
+  const b = e.target.closest("[data-l]"); if (!b) return;
+  R.lv = b.dataset.l;
+  if (!fitsLv(curPassage() || {})) selectPassage(defaultPassage()); else renderPassageList();
+});
+function cleanPassage(r, lv) {
+  if (!r || typeof r.title !== "string" || !Array.isArray(r.paras)) return null;
+  const paras = r.paras.filter(x => typeof x === "string" && x.trim()).map(x => x.trim()).slice(0, 8);
+  const qs = (Array.isArray(r.qs) ? r.qs : []).filter(q => q && typeof q.q === "string" && Array.isArray(q.o) && q.o.length >= 2 && q.o.every(o => typeof o === "string"))
+    .slice(0, 8).map(q => ({ q: q.q, o: q.o.slice(0, 4), why: typeof q.why === "string" ? q.why : "" }));
+  const gloss = (Array.isArray(r.gloss) ? r.gloss : []).filter(g => g && typeof g.w === "string" && typeof g.d === "string")
+    .slice(0, 10).map(g => ({ w: g.w, d: g.d, zh: typeof g.zh === "string" ? g.zh : "" }));
+  if (!paras.length || !qs.length) return null;
+  return { id: "ai-" + Date.now(), ai: true, title: r.title.slice(0, 120), lv, t: typeof r.topic === "string" ? r.topic.slice(0, 30) : "AI", paras, gloss, qs };
+}
+$("genForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (R.busy) return;
+  const m = aiMode();
+  if (m === "nokey") { location.hash = "#tutor"; return; }
+  if (m !== "claude" && m !== "key") return;
+  const lv = R.lv || "B1", topic = $("genTopic").value.trim().slice(0, 120);
+  const len = { A2: "150 to 200", B1: "220 to 280", B2: "280 to 350", C1: "330 to 400" }[lv];
+  const rules = `Write an original reading passage for an English learner at CEFR level ${lv}${topic ? ", on this topic: " + topic : ", on an interesting everyday, cultural or science topic"}.
+Reply with only a JSON object in exactly this shape:
+{"title":"a short title","topic":"one or two words","paras":["paragraph one","paragraph two"],"gloss":[{"w":"a word or phrase copied exactly from the text","d":"a simple English definition","zh":"Traditional Chinese translation"}],"qs":[{"q":"the question","o":["the correct answer","a wrong answer","a wrong answer","a wrong answer"],"why":"a short explanation that points to where the answer is in the text"}]}
+Rules: 3 to 5 paragraphs and ${len} words in total. Make it natural and interesting, with vocabulary and grammar suited to ${lv}. Include 5 or 6 glossary items for the hardest words. Write 5 multiple-choice questions that mix main idea, detail, vocabulary in context and inference. The correct answer is always the first option, and the wrong options must be plausible. Do not state facts you are unsure of. Plain text only, no Markdown.`;
+  R.busy = true; updateGate();
+  $("genNote").textContent = `Writing a ${lv} passage… this can take up to a minute.`;
+  try {
+    const p = cleanPassage(await ask(rules, [{ role: "user", content: "Write the passage now." }], { json: true, effort: "medium" }), lv);
+    if (!p) throw { code: "invalid_json" };
+    S.aiRead = [p, ...(S.aiRead || [])].slice(0, 6);
+    save();
+    $("genTopic").value = "";
+    R.busy = false;
+    selectPassage(p.id);
+    $("genNote").textContent = "Your new passage is ready below. It's saved with your progress (the last 6 are kept).";
+  } catch (err) {
+    $("genNote").textContent = aiError(err);
+  } finally { R.busy = false; updateGate(); }
+});
+
 /* ================= routing ================= */
-const VIEWS = ["today", "words", "grammar", "listen", "speak", "tutor"];
+const VIEWS = ["today", "words", "read", "grammar", "listen", "speak", "tutor"];
 let current = "";
 function route() {
   const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "today";
@@ -760,6 +960,7 @@ function route() {
   if (v === "today") renderToday();
   if (v === "words") { if (!Q) buildQueue(); renderWordList(); }
   if (v === "grammar" && !QZ) newQuiz();
+  if (v === "read") renderRead(); else stopSpeech();
 }
 addEventListener("hashchange", route);
 
@@ -788,6 +989,7 @@ function start(saved) {
   if (LEVELS.includes(saved.level)) T.level = saved.level;
   if (Array.isArray(saved.turns) && saved.turns.length) T.turns = saved.turns.filter(t => t && (t.role === "user" || t.role === "assistant") && typeof t.content === "string");
   if (!T.turns.length) T.turns = [{ role: "assistant", content: scen().open }];
+  if (typeof saved.rid === "string") R.id = saved.rid;
   if (typeof saved.w === "string") $("wInput").value = saved.w;
   if (typeof saved.d === "string") $("dInput").value = saved.d;
   $("wInput").dispatchEvent(new Event("input"));
@@ -796,7 +998,7 @@ function start(saved) {
   renderAll();
 }
 const hot = window.claude?.hot;
-hot?.snapshot?.(() => ({ sc: T.sc, level: T.level, turns: T.turns, w: $("wInput").value, d: $("dInput").value }));
+hot?.snapshot?.(() => ({ rid: R.id, sc: T.sc, level: T.level, turns: T.turns, w: $("wInput").value, d: $("dInput").value }));
 if (hot?.ready) hot.ready(start); else start(hot?.data ?? {});
 
 // Offline support when installed from a normal website (not inside claude.ai).

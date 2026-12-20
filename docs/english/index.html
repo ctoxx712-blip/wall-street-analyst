@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Daily English</title>
-<meta name="claude:search" content="An English learning app for building vocabulary, grammar, listening and speaking skills, with an AI tutor for conversation practice and writing correction. Learners review flashcards with spaced repetition, take grammar quizzes, type dictations, practise pronunciation with minimal pairs and track a daily streak. Bold red and white design with a word-of-the-day card. Similar to a language-learning or ESL study app.">
+<meta name="claude:search" content="An English learning app for building vocabulary, grammar, listening and speaking skills, with an AI tutor for conversation practice and writing correction. Learners review flashcards with spaced repetition, read graded passages and answer comprehension questions, take grammar quizzes, type dictations, practise pronunciation with minimal pairs and track a daily streak. Bold red and white design with a word-of-the-day card. Similar to a language-learning or ESL study app.">
 <meta name="theme-color" content="#d62718">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -178,6 +178,24 @@ td .icon{width:36px;height:36px}
 .issue s{color:var(--bad)}
 .issue ins{color:var(--ok);text-decoration:none;font-weight:700}
 .note{padding:14px 16px;border-radius:14px;background:var(--tint)}
+/* reading */
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px;margin-top:18px}
+.pcard{border:0;text-align:left;background:rgba(255,255,255,.14);color:#fff;border-radius:14px;padding:12px 14px;min-height:84px;display:flex;flex-direction:column;gap:4px}
+.pcard b{font-size:16px;line-height:1.25}
+.pcard span{font-size:13px;opacity:.9}
+.pcard.on{background:#fff;color:#16130f}
+.pcard.on span{opacity:.75}
+@media(max-width:600px){.plist{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pcard{min-height:72px;padding:10px 12px}.pcard b{font-size:15px}}
+.reader p.para{font-size:18px;line-height:1.7;margin-top:14px;padding:2px 6px;margin-inline:-6px;border-radius:8px;max-width:68ch}
+.reader p.para.now{background:color-mix(in srgb,var(--sun) 35%,transparent)}
+.gl{background:none;border:0;padding:0;font:inherit;color:inherit;border-bottom:2px dotted var(--red);cursor:pointer}
+.gl:hover,.gl.on{background:var(--tint)}
+.qblock{padding-block:16px;border-top:1px solid var(--line)}
+.qblock:first-child{border-top:0;padding-top:0}
+.qblock .opts{grid-template-columns:minmax(0,1fr);gap:8px;margin-top:10px}
+.qblock .opt{font-size:16px;min-height:48px;padding:10px 14px}
+.opt.picked{border-color:var(--ink);background:var(--tint)}
+@media(min-width:901px){.qside{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow-y:auto}}
 footer{background:var(--red);color:#fff;font-size:14px}
 footer .wrap{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;padding-block:22px}
 .toggle{display:flex;align-items:center;gap:8px;font-weight:600;min-height:44px}
@@ -192,7 +210,7 @@ footer .wrap{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;
       Daily English
     </a>
     <nav id="nav" aria-label="Sections">
-      <a href="#today">Today</a><a href="#words">Words</a><a href="#grammar">Quiz</a><a href="#listen">Listen</a><a href="#speak">Speak</a><a href="#tutor">AI tutor</a>
+      <a href="#today">Today</a><a href="#words">Words</a><a href="#read">Read</a><a href="#grammar">Quiz</a><a href="#listen">Listen</a><a href="#speak">Speak</a><a href="#tutor">AI tutor</a>
     </nav>
     <div class="stat" aria-live="polite"><span id="hdrStreak">0-day streak</span><span id="hdrXp">0 XP</span></div>
   </div>
@@ -240,7 +258,7 @@ footer .wrap{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;
         </div>
         <div class="note">
           <h3>How XP works</h3>
-          <p style="margin-top:8px">Flashcard review: 2 XP each. Quiz answer: 3 XP if right, 1 if not. Dictation or speaking: up to 10 XP. Tutor message or writing check: 5 XP.</p>
+          <p style="margin-top:8px">Flashcard review: 2 XP each. Quiz answer: 3 XP if right, 1 if not. Dictation or speaking: up to 10 XP. Reading: 2 XP per correct answer. Tutor message or writing check: 5 XP.</p>
           <label class="toggle"><input type="checkbox" id="zhToggle" checked> Show Chinese translations (中文翻譯)</label>
           <label class="toggle">Voice speed
             <select id="rateSel" style="width:auto;min-height:40px;padding:6px 10px">
@@ -284,6 +302,35 @@ footer .wrap{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;
           <tbody></tbody>
         </table>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- READ -->
+<section class="view" id="v-read">
+  <div class="hero band">
+    <div class="wrap">
+      <div class="row" style="justify-content:space-between;align-items:flex-end">
+        <div>
+          <h1>Reading</h1>
+          <p class="lead muted" style="margin-top:10px">Short articles at four levels. Read or listen, tap underlined words for help, then answer the questions.</p>
+        </div>
+        <div class="chips" id="readLv">
+          <button class="chip on" data-l="">All levels</button><button class="chip" data-l="A2">A2</button><button class="chip" data-l="B1">B1</button><button class="chip" data-l="B2">B2</button><button class="chip" data-l="C1">C1</button>
+        </div>
+      </div>
+      <div class="plist" id="plist"></div>
+      <form class="row" id="genForm" style="margin-top:16px">
+        <input type="text" id="genTopic" placeholder="Any topic you like, e.g. football, cooking, space" aria-label="Topic for a new passage" style="flex:1;min-width:220px;background:#fff;color:#16130f;border:0">
+        <button class="btn sun" id="genBtn">Write a new passage with AI</button>
+      </form>
+      <p class="small muted" id="genNote" style="margin-top:6px"></p>
+    </div>
+  </div>
+  <div class="band">
+    <div class="wrap split">
+      <article class="reader" id="reader"></article>
+      <div class="panel qside" id="rQs"></div>
     </div>
   </div>
 </section>

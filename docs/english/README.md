@@ -5,8 +5,9 @@ phone's home screen like an app.
 
 | Section | What you do |
 |---|---|
-| Today | Daily XP goal, streak, word of the day, and a five-step plan |
+| Today | Daily XP goal, streak, word of the day, and a six-step plan |
 | Words | 105 words (A2 to C1) on flashcards with spaced repetition, plus a searchable list |
+| Read | 8 graded passages (A2 to C1) with read-aloud, tap-for-meaning glossary words and comprehension questions; the AI can write new ones on any topic |
 | Quiz | Grammar, word-meaning and find-the-word rounds, with an explanation for every answer |
 | Listen | Dictation with word-by-word checking, and sound pairs (ship/sheep, light/right...) |
 | Speak | Read a sentence aloud; the words that were understood turn green |
@@ -40,7 +41,7 @@ account instead and no key is needed.
 |---|---|
 | `index.html` | Page layout and styles |
 | `app.js` | App logic |
-| `data.js` | Lesson content: words, grammar questions, sentences, sound pairs, tutor scenarios |
+| `data.js` | Lesson content: words, reading passages, grammar questions, sentences, sound pairs, tutor scenarios |
 | `sw.js`, `manifest.webmanifest`, `icon.svg` | Home-screen install and offline support |
 
 To add words or questions, edit `data.js` and follow the format of the existing entries.
