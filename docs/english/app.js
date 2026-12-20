@@ -50,7 +50,7 @@ const knownCount = () => Object.values(S.srs).filter(s => s.b >= 3).length;
 /* ---------------- toast ---------------- */
 const toastEl = document.createElement("div");
 toastEl.setAttribute("role", "status");
-toastEl.style.cssText = "position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#16130f;color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;z-index:20;max-width:calc(100% - 32px);display:none";
+toastEl.style.cssText = "position:fixed;left:50%;bottom:calc(var(--navh,0px) + max(20px,env(safe-area-inset-bottom,0px)));transform:translateX(-50%);background:#16130f;color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;z-index:20;max-width:calc(100% - 32px);display:none";
 document.body.appendChild(toastEl);
 let toastT = 0;
 function toast(msg) { toastEl.textContent = msg; toastEl.style.display = "block"; clearTimeout(toastT); toastT = setTimeout(() => { toastEl.style.display = "none"; }, 3200); }
@@ -68,6 +68,9 @@ function fitWords() {
 let fitT = 0;
 addEventListener("resize", () => { clearTimeout(fitT); fitT = setTimeout(fitWords, 100); });
 document.fonts?.ready?.then(fitWords);
+// the serif web font can arrive after a card is drawn: measure again when it does
+document.fonts?.addEventListener?.("loadingdone", () => { clearTimeout(fitT); fitT = setTimeout(fitWords, 30); });
+if (window.ResizeObserver) { const ro = new ResizeObserver(() => { clearTimeout(fitT); fitT = setTimeout(fitWords, 60); }); document.querySelectorAll(".icard").forEach(c => ro.observe(c)); }
 
 /* ---------------- Claude capabilities (when hosted on claude.ai) ---------------- */
 const inClaude = !!(window.claude && typeof window.claude.use === "function");
