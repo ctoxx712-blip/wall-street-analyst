@@ -16,7 +16,7 @@ const sayBtn = (text, label) => `<button class="icon" data-say="${esc(text)}" ar
 
 /* ---------------- saved progress ---------------- */
 const KEY = "dailyEnglish.v1";
-const blank = () => ({ v: 1, xp: 0, goal: 30, zh: true, rate: 0.9, days: {}, srs: {}, quiz: { right: 0, total: 0 }, topics: [], read: {}, aiRead: [], updated: 0 });
+const blank = () => ({ v: 1, xp: 0, goal: 30, zh: true, rate: 0.9, days: {}, srs: {}, quiz: { right: 0, total: 0 }, topics: [], read: {}, aiRead: [], stories: {}, updated: 0 });
 let S = blank();
 try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(blank(), JSON.parse(raw)); } catch (e) { /* storage unavailable */ }
 
@@ -121,8 +121,10 @@ async function speak(text, slow) {
 }
 // Read several paragraphs in a row, highlighting each one as it is spoken.
 function markPara(id) {
-  document.querySelectorAll("p.para.now").forEach(p => p.classList.remove("now"));
-  if (id && /^rp-\d+$/.test(id)) $(id)?.classList.add("now");
+  document.querySelectorAll(".para.now, .sline.now").forEach(p => p.classList.remove("now"));
+  if (!id || !/^(rp|sl)-\d+$/.test(id)) return;
+  $(id)?.classList.add("now");
+  if (id.startsWith("sl-") && ST.state !== "idle") { ST.line = Number(id.slice(3)); paintPlayer(); }
 }
 function speakLong(paras) {
   const rate = Number(S.rate) || 0.9;
@@ -147,6 +149,8 @@ function webLong(paras, rate) {
   });
 }
 function stopSpeech() {
+  ST.tok++;
+  if (ST.state !== "idle") { ST.state = "idle"; ST.line = -1; paintPlayer(); }
   try { cap.tts?.stop?.(); } catch (e) { /* ignore */ }
   window.speechSynthesis?.cancel();
   markPara(null);
@@ -275,7 +279,7 @@ function renderToday() {
     { href: "#words", title: "Review flashcards", sub: due + fresh ? `${due} to review, ${fresh} new` : "All caught up", done: t.cards >= 10 || (t.cards > 0 && due + fresh === 0) },
     { href: "#read", title: "Read a passage", sub: "Answer its questions", done: (t.read || 0) >= 1 },
     { href: "#grammar", title: "Finish a quiz round", sub: `${Math.min(t.quiz, 8)} of 8 questions`, done: t.quiz >= 8 },
-    { href: "#listen", title: "Do a dictation", sub: "Listen and type one sentence", done: t.listen >= 1 },
+    { href: "#listen", title: "Listening practice", sub: "A dictation or an audio story", done: t.listen >= 1 },
     { href: "#speak", title: "Say a sentence aloud", sub: "Practise pronunciation", done: t.speak >= 1 },
     { href: "#tutor", title: "Talk with the AI tutor", sub: "Send one message or check your writing", done: t.tutor >= 1 }
   ];
@@ -492,7 +496,7 @@ $("dCheck").onclick = () => {
 };
 function renderPairs() {
   $("pairs").innerHTML = D.pairs.map(p => `<div class="pair"><p class="muted small">${esc(p.s)}</p>
-    <div class="row" style="margin-top:8px"><button class="btn soft" style="background:var(--card)" data-say="${esc(p.a)}">${SPK} ${esc(p.a)}</button><button class="btn soft" style="background:var(--card)" data-say="${esc(p.b)}">${SPK} ${esc(p.b)}</button></div></div>`).join("");
+    <div class="row" style="margin-top:8px"><button class="btn soft" data-say="${esc(p.a)}">${SPK} ${esc(p.a)}</button><button class="btn soft" data-say="${esc(p.b)}">${SPK} ${esc(p.b)}</button></div></div>`).join("");
 }
 let PT = null;
 $("pairTest").onclick = () => { PT = { n: 0, right: 0 }; $("pairQuiz").classList.remove("hide"); pairRound(); };
@@ -790,8 +794,61 @@ $("tutorMode").addEventListener("click", e => {
   $("tWrite").classList.toggle("hide", b.dataset.m !== "write");
 });
 
+/* ================= shared: comprehension questions ================= */
+// A block of multiple-choice questions with "Check answers". The correct option is q.o[q.a || 0].
+function makeQA(el, onChecked) {
+  const st = { qs: [], picks: {}, opts: {}, checked: false };
+  const ans = q => q.o[q.a || 0];
+  function render(qs, intro) {
+    Object.assign(st, { qs, picks: {}, opts: {}, checked: false });
+    qs.forEach((q, i) => { st.opts[i] = shuffle(q.o); });
+    el.innerHTML = `<h3>Questions</h3><p class="muted small" style="margin-top:4px">${esc(intro)}</p>
+      ${qs.map((q, i) => `<div class="qblock" data-q="${i}"><p><b>${i + 1}.</b> ${esc(q.q)}</p>
+        <div class="opts">${st.opts[i].map((o, k) => `<button class="opt" data-k="${k}">${esc(o)}</button>`).join("")}</div><div class="qwhy"></div></div>`).join("")}
+      <div class="row" style="margin-top:8px"><button class="btn red qa-check">Check answers</button></div>
+      <div class="qa-score" style="margin-top:14px"></div>`;
+    el.querySelector(".qa-check").onclick = check;
+    paint();
+  }
+  function paint() {
+    el.querySelectorAll(".qblock").forEach(blk => {
+      const i = Number(blk.dataset.q), q = st.qs[i], right = ans(q);
+      blk.querySelectorAll(".opt").forEach(b => {
+        const k = Number(b.dataset.k), txt = st.opts[i][k];
+        b.classList.toggle("picked", !st.checked && st.picks[i] === k);
+        b.classList.toggle("right", st.checked && txt === right);
+        b.classList.toggle("wrong", st.checked && st.picks[i] === k && txt !== right);
+        b.disabled = st.checked;
+      });
+      const ok = st.opts[i][st.picks[i]] === right;
+      blk.querySelector(".qwhy").innerHTML = st.checked
+        ? `<div class="why" style="margin-top:10px"><b style="color:${ok ? "var(--ok)" : "var(--bad)"}">${ok ? "Correct." : "Answer: " + esc(right) + "."}</b> ${esc(q.why || "")}</div>` : "";
+    });
+    el.querySelector(".qa-check")?.classList.toggle("hide", st.checked);
+  }
+  function check() {
+    if (st.checked) return;
+    const left = st.qs.length - Object.keys(st.picks).length;
+    if (left > 0) { toast(`Answer every question first (${left} left).`); return; }
+    st.checked = true;
+    const right = st.qs.filter((q, i) => st.opts[i][st.picks[i]] === ans(q)).length;
+    paint();
+    onChecked(right, st.qs.length, el.querySelector(".qa-score"));
+  }
+  el.addEventListener("click", e => {
+    const b = e.target.closest(".opt"), blk = b?.closest(".qblock");
+    if (!b || !blk || st.checked) return;
+    st.picks[Number(blk.dataset.q)] = Number(b.dataset.k);
+    paint();
+  });
+  return { render };
+}
+const resultHtml = (right, n, msgs, nextLabel) => `<p class="score" style="font-size:52px">${right}/${n}</p>
+  <p class="big" style="margin-top:6px">${right === n ? msgs[0] : right >= n * 0.6 ? msgs[1] : msgs[2]}</p>
+  <div class="row" style="margin-top:12px"><button class="btn soft qa-retry">Try again</button>${nextLabel ? `<button class="btn red qa-next">${nextLabel}</button>` : ""}</div>`;
+
 /* ================= READ ================= */
-const R = { lv: "", id: "", picks: {}, checked: false, opts: {}, busy: false };
+const R = { lv: "", id: "", shown: "", busy: false };
 const allPassages = () => [...(Array.isArray(S.aiRead) ? S.aiRead : []), ...D.passages];
 const curPassage = () => allPassages().find(p => p.id === R.id);
 const escRe = x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -828,11 +885,23 @@ function renderPassageList() {
   }).join("") || "<p>No passages at this level yet. Try writing one with AI below.</p>";
   $("readLv").querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c.dataset.l === R.lv));
 }
-function renderRead() {
-  if (!curPassage()) { R.id = defaultPassage(); R.picks = {}; R.checked = false; R.opts = {}; }
+const readQA = makeQA($("rQs"), (right, n, out) => {
+  const p = curPassage(); if (!p) return;
+  S.read[p.id] = { best: Math.max(right, S.read[p.id]?.best || 0), of: n };
+  award(Math.max(1, right * 2), "read");
+  const list = allPassages().filter(fitsLv), next = list[(list.findIndex(x => x.id === p.id) + 1) % list.length];
+  out.innerHTML = resultHtml(right, n, ["Perfect! You understood everything.", "Good reading. Check the explanations above.", "Read it again slowly, then try once more."], next && next.id !== p.id ? "Next passage" : "");
+  out.querySelector(".qa-retry").onclick = () => renderRead(true);
+  out.querySelector(".qa-next")?.addEventListener("click", () => { selectPassage(next.id); window.scrollTo(0, 0); });
+  renderPassageList();
+});
+function renderRead(force) {
+  if (!curPassage()) R.id = defaultPassage();
   renderPassageList();
   const p = curPassage();
-  if (!p) { $("reader").innerHTML = ""; $("rQs").innerHTML = ""; return; }
+  if (!p) { $("reader").innerHTML = ""; $("rQs").innerHTML = ""; R.shown = ""; return; }
+  if (!force && R.shown === p.id) return;   // keep answers in progress when coming back to this page
+  R.shown = p.id;
   const used = new Set(), gloss = p.gloss || [];
   $("reader").innerHTML = `<p class="muted">${esc(p.lv)} · ${esc(p.t || "")} · ${wc(p)} words${p.ai ? " · written by AI" : ""}</p>
     <h2 style="margin-top:6px">${esc(p.title)}</h2>
@@ -844,58 +913,11 @@ function renderRead() {
   $("rStop").onclick = stopSpeech;
   if (p.ai) $("rDel").onclick = () => {
     S.aiRead = S.aiRead.filter(x => x.id !== p.id); delete S.read[p.id]; save();
-    R.id = ""; stopSpeech(); renderRead(); toast("Passage deleted");
+    R.id = ""; stopSpeech(); renderRead(true); toast("Passage deleted");
   };
-  p.qs.forEach((q, i) => { if (!R.opts[i]) R.opts[i] = shuffle(q.o); });
-  $("rQs").innerHTML = `<h3>Questions</h3><p class="muted small" style="margin-top:4px">Answer all ${p.qs.length}, then check. You can look back at the text.</p>
-    ${p.qs.map((q, i) => `<div class="qblock" data-q="${i}"><p><b>${i + 1}.</b> ${esc(q.q)}</p>
-      <div class="opts">${R.opts[i].map((o, k) => `<button class="opt" data-k="${k}">${esc(o)}</button>`).join("")}</div><div class="qwhy"></div></div>`).join("")}
-    <div class="row" style="margin-top:8px"><button class="btn red" id="rCheck">Check answers</button></div>
-    <div id="rScore" style="margin-top:14px"></div>`;
-  $("rCheck").onclick = checkReading;
-  paintReading();
+  readQA.render(p.qs, `Answer all ${p.qs.length}, then check. You can look back at the text.`);
 }
-function paintReading() {
-  const p = curPassage(); if (!p) return;
-  $("rQs").querySelectorAll(".qblock").forEach(blk => {
-    const i = Number(blk.dataset.q), q = p.qs[i], ans = q.o[q.a || 0];
-    blk.querySelectorAll(".opt").forEach(b => {
-      const k = Number(b.dataset.k), txt = R.opts[i][k];
-      b.classList.toggle("picked", !R.checked && R.picks[i] === k);
-      b.classList.toggle("right", R.checked && txt === ans);
-      b.classList.toggle("wrong", R.checked && R.picks[i] === k && txt !== ans);
-      b.disabled = R.checked;
-    });
-    const ok = R.opts[i][R.picks[i]] === ans;
-    blk.querySelector(".qwhy").innerHTML = R.checked
-      ? `<div class="why" style="margin-top:10px"><b style="color:${ok ? "var(--ok)" : "var(--bad)"}">${ok ? "Correct." : "Answer: " + esc(ans) + "."}</b> ${esc(q.why || "")}</div>` : "";
-  });
-  $("rCheck").classList.toggle("hide", R.checked);
-}
-function checkReading() {
-  const p = curPassage(); if (!p || R.checked) return;
-  const left = p.qs.length - Object.keys(R.picks).length;
-  if (left > 0) { toast(`Answer every question first (${left} left).`); return; }
-  R.checked = true;
-  const right = p.qs.filter((q, i) => R.opts[i][R.picks[i]] === q.o[q.a || 0]).length, n = p.qs.length;
-  const prev = S.read[p.id];
-  S.read[p.id] = { best: Math.max(right, prev?.best || 0), of: n };
-  award(Math.max(1, right * 2), "read");
-  paintReading();
-  const list = allPassages().filter(fitsLv), next = list[(list.findIndex(x => x.id === p.id) + 1) % list.length];
-  $("rScore").innerHTML = `<p class="score" style="font-size:52px">${right}/${n}</p>
-    <p class="big" style="margin-top:6px">${right === n ? "Perfect! You understood everything." : right >= n * 0.6 ? "Good reading. Check the explanations above." : "Read it again slowly, then try once more."}</p>
-    <div class="row" style="margin-top:12px"><button class="btn soft" id="rRetry">Try again</button>${next && next.id !== p.id ? '<button class="btn red" id="rNext">Next passage</button>' : ""}</div>`;
-  $("rRetry").onclick = () => { R.picks = {}; R.checked = false; R.opts = {}; renderRead(); };
-  if ($("rNext")) $("rNext").onclick = () => { selectPassage(next.id); window.scrollTo(0, 0); };
-  renderPassageList();
-}
-function selectPassage(id) { stopSpeech(); R.id = id; R.picks = {}; R.checked = false; R.opts = {}; renderRead(); }
-$("rQs").addEventListener("click", e => {
-  const b = e.target.closest(".opt"); if (!b || R.checked) return;
-  R.picks[Number(b.closest(".qblock").dataset.q)] = Number(b.dataset.k);
-  paintReading();
-});
+function selectPassage(id) { stopSpeech(); R.id = id; renderRead(true); }
 $("reader").addEventListener("click", e => {
   const b = e.target.closest(".gl"); if (!b) return;
   const g = curPassage()?.gloss?.[Number(b.dataset.gi)]; if (!g) return;
@@ -948,6 +970,128 @@ Rules: 3 to 5 paragraphs and ${len} words in total. Make it natural and interest
   } finally { R.busy = false; updateGate(); }
 });
 
+/* ================= AUDIO STORIES ================= */
+const ST = { lv: "", id: "", shown: "", state: "idle", mode: "", slow: false, tok: 0, line: -1, showT: false };
+const curStory = () => D.stories.find(x => x.id === ST.id);
+const fitsSt = x => !ST.lv || x.lv === ST.lv;
+const PLAY = '<svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
+const PAUSE = '<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>';
+const speakerKeys = st => Object.keys(st.sp);
+function renderStoryList() {
+  $("slist").innerHTML = D.stories.filter(fitsSt).map(x => {
+    const r = S.stories?.[x.id];
+    return `<button class="pcard${x.id === ST.id ? " on" : ""}" data-st="${esc(x.id)}"><b>${esc(x.title)}</b>
+      <span>${esc(x.lv)} · ${esc(x.kind)}</span><span>${r ? `Best score ${esc(r.best)}/${esc(r.of)}` : `${speakerKeys(x).length > 1 ? speakerKeys(x).length + " speakers" : "1 speaker"}`}</span></button>`;
+  }).join("");
+  $("storyLv").querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c.dataset.l === ST.lv));
+}
+function paintPlayer() {
+  const x = curStory(); if (!x || !$("stPlay")) return;
+  const n = x.lines.length;
+  $("stPlay").innerHTML = ST.state === "playing" ? PAUSE : PLAY;
+  $("stPlay").setAttribute("aria-label", ST.state === "playing" ? "Pause" : ST.state === "paused" ? "Resume" : "Play");
+  $("stStatus").textContent = ST.state === "playing" ? "Playing…" : ST.state === "paused" ? "Paused" : ST.done ? "Finished. Answer the questions, or listen again." : "Ready to play";
+  $("stLine").textContent = ST.line >= 0 && ST.state !== "idle" ? `Line ${ST.line + 1} of ${n}` : `${n} lines`;
+  $("stTrans").classList.toggle("hide", !ST.showT);
+  $("stShowT").checked = ST.showT;
+  $("stSpeed").querySelectorAll(".chip").forEach(c => c.classList.toggle("on", (c.dataset.slow === "1") === ST.slow));
+}
+function storyEnded(tok, complete) {
+  if (tok !== ST.tok) return;
+  ST.state = "idle"; ST.line = -1;
+  if (complete) ST.done = true;
+  markPara(null); paintPlayer();
+}
+// Play the story from line `from`; with `only`, play just that line.
+function storyPlay(from = 0, only = false) {
+  const x = curStory(); if (!x) return;
+  stopSpeech();
+  const tok = ++ST.tok, keys = speakerKeys(x);
+  const rate = ST.slow ? 0.72 : Number(S.rate) || 0.9;
+  const lines = x.lines.slice(from, only ? from + 1 : undefined).map(([k, text], j) => ({ k, text, i: from + j }));
+  ST.state = "playing"; ST.line = from; paintPlayer();
+  if (cap.tts) {
+    ST.mode = "tts";
+    cap.tts.speak(lines.map(l => ({ text: l.text, voice: x.sp[l.k].v, id: "sl-" + l.i, language: "en", rate })))
+      .then(() => storyEnded(tok, !only && from === 0))
+      .catch(e => {
+        if (e?.code === "not_granted" && tok === ST.tok) { cap.tts = null; storyPlay(from, only); }
+        else storyEnded(tok, false);
+      });
+    return;
+  }
+  const ss = window.speechSynthesis;
+  if (!ss) { ST.state = "idle"; paintPlayer(); toast("Audio isn't available in this browser."); return; }
+  ST.mode = "web";
+  const en = ss.getVoices().filter(v => /^en[-_]/i.test(v.lang));
+  lines.forEach((l, j) => {
+    const u = new SpeechSynthesisUtterance(l.text), si = keys.indexOf(l.k);
+    u.lang = "en-US"; u.rate = rate;
+    u.voice = en.length > 1 ? en[(en.indexOf(voice) + si * 2 + en.length) % en.length] : voice;   // a different voice per speaker where possible
+    u.pitch = [1, 1.25, 0.85, 1.1][si % 4];
+    u.onstart = () => { if (tok === ST.tok) markPara("sl-" + l.i); };
+    if (j === lines.length - 1) u.onend = () => storyEnded(tok, !only && from === 0);
+    ss.speak(u);
+  });
+}
+function storyToggle() {
+  if (ST.state === "idle") { storyPlay(0); return; }
+  try {
+    if (ST.state === "playing") { if (ST.mode === "tts") cap.tts.pause(); else speechSynthesis.pause(); ST.state = "paused"; }
+    else { if (ST.mode === "tts") cap.tts.resume(); else speechSynthesis.resume(); ST.state = "playing"; }
+  } catch (e) { stopSpeech(); }
+  paintPlayer();
+}
+const storyQA = makeQA($("stQs"), (right, n, out) => {
+  const x = curStory(); if (!x) return;
+  S.stories = S.stories || {};
+  S.stories[x.id] = { best: Math.max(right, S.stories[x.id]?.best || 0), of: n };
+  award(Math.max(1, right * 2), "listen");
+  ST.showT = true; paintPlayer();
+  const list = D.stories.filter(fitsSt), next = list[(list.findIndex(y => y.id === x.id) + 1) % list.length];
+  out.innerHTML = resultHtml(right, n, ["Perfect! Great listening.", "Good listening. The transcript is now open; replay any line.", "Listen again with the transcript, then try once more."], next && next.id !== x.id ? "Next story" : "");
+  out.querySelector(".qa-retry").onclick = () => { ST.showT = false; renderStory(true); };
+  out.querySelector(".qa-next")?.addEventListener("click", () => { selectStory(next.id); $("player").scrollIntoView({ block: "start" }); });
+  renderStoryList();
+});
+function renderStory(force) {
+  if (!curStory() || !fitsSt(curStory())) ST.id = (D.stories.find(x => fitsSt(x) && !S.stories?.[x.id]) || D.stories.find(fitsSt) || D.stories[0]).id;
+  renderStoryList();
+  const x = curStory();
+  if (!force && ST.shown === x.id) { paintPlayer(); return; }
+  ST.shown = x.id; ST.done = false; ST.line = -1;
+  const keys = speakerKeys(x), many = keys.length > 1;
+  $("player").innerHTML = `<p class="muted">${esc(x.lv)} · ${esc(x.kind)} · ${x.lines.length} lines</p>
+    <h3 style="font-size:clamp(24px,3vw,30px);margin-top:6px">${esc(x.title)}</h3>
+    <div class="speakers">${keys.map(k => `<span>${esc(x.sp[k].name)}${x.sp[k].role ? ", " + esc(x.sp[k].role) : ""}</span>`).join("")}</div>
+    <div class="row" style="margin-top:18px;gap:16px;flex-wrap:nowrap">
+      <button class="mic" id="stPlay" aria-label="Play">${PLAY}</button>
+      <div><p class="big" id="stStatus">Ready to play</p><p class="muted small" id="stLine"></p></div>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <button class="btn soft" id="stRestart">Start again</button>
+      <div class="chips" id="stSpeed"><button class="chip" data-slow="0">Normal speed</button><button class="chip" data-slow="1">Slow</button></div>
+    </div>
+    <label class="toggle" style="margin-top:6px"><input type="checkbox" id="stShowT"> Show transcript</label>
+    <div id="stTrans" class="hide">${x.lines.map(([k, t], i) => `<div class="sline" id="sl-${i}">
+      <p>${many ? `<span class="who">${esc(x.sp[k].name)}:</span>` : ""}${esc(t)}</p>
+      <button class="icon" data-line="${i}" aria-label="Replay line ${i + 1}">${SPK}</button></div>`).join("")}</div>`;
+  $("stPlay").onclick = storyToggle;
+  $("stRestart").onclick = () => storyPlay(0);
+  $("stSpeed").onclick = e => { const b = e.target.closest("[data-slow]"); if (!b) return; ST.slow = b.dataset.slow === "1"; paintPlayer(); if (ST.state !== "idle") storyPlay(Math.max(0, ST.line)); };
+  $("stShowT").onchange = e => { ST.showT = e.target.checked; paintPlayer(); };
+  $("stTrans").onclick = e => { const b = e.target.closest("[data-line]"); if (b) storyPlay(Number(b.dataset.line), true); };
+  paintPlayer();
+  storyQA.render(x.qs, "Read these first, then press play. You can listen as many times as you like.");
+}
+function selectStory(id) { stopSpeech(); ST.id = id; ST.showT = false; renderStory(true); }
+$("slist").addEventListener("click", e => { const b = e.target.closest("[data-st]"); if (b) selectStory(b.dataset.st); });
+$("storyLv").addEventListener("click", e => {
+  const b = e.target.closest("[data-l]"); if (!b) return;
+  ST.lv = b.dataset.l;
+  if (!fitsSt(curStory() || {})) { stopSpeech(); ST.showT = false; renderStory(true); } else renderStoryList();
+});
+
 /* ================= routing ================= */
 const VIEWS = ["today", "words", "read", "grammar", "listen", "speak", "tutor"];
 let current = "";
@@ -960,7 +1104,9 @@ function route() {
   if (v === "today") renderToday();
   if (v === "words") { if (!Q) buildQueue(); renderWordList(); }
   if (v === "grammar" && !QZ) newQuiz();
-  if (v === "read") renderRead(); else stopSpeech();
+  stopSpeech();
+  if (v === "read") renderRead();
+  if (v === "listen") renderStory();
 }
 addEventListener("hashchange", route);
 
@@ -990,6 +1136,7 @@ function start(saved) {
   if (Array.isArray(saved.turns) && saved.turns.length) T.turns = saved.turns.filter(t => t && (t.role === "user" || t.role === "assistant") && typeof t.content === "string");
   if (!T.turns.length) T.turns = [{ role: "assistant", content: scen().open }];
   if (typeof saved.rid === "string") R.id = saved.rid;
+  if (typeof saved.sid === "string") ST.id = saved.sid;
   if (typeof saved.w === "string") $("wInput").value = saved.w;
   if (typeof saved.d === "string") $("dInput").value = saved.d;
   $("wInput").dispatchEvent(new Event("input"));
@@ -998,7 +1145,7 @@ function start(saved) {
   renderAll();
 }
 const hot = window.claude?.hot;
-hot?.snapshot?.(() => ({ rid: R.id, sc: T.sc, level: T.level, turns: T.turns, w: $("wInput").value, d: $("dInput").value }));
+hot?.snapshot?.(() => ({ rid: R.id, sid: ST.id, sc: T.sc, level: T.level, turns: T.turns, w: $("wInput").value, d: $("dInput").value }));
 if (hot?.ready) hot.ready(start); else start(hot?.data ?? {});
 
 // Offline support when installed from a normal website (not inside claude.ai).

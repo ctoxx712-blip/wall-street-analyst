@@ -9,7 +9,7 @@ phone's home screen like an app.
 | Words | 105 words (A2 to C1) on flashcards with spaced repetition, plus a searchable list |
 | Read | 8 graded passages (A2 to C1) with read-aloud, tap-for-meaning glossary words and comprehension questions; the AI can write new ones on any topic |
 | Quiz | Grammar, word-meaning and find-the-word rounds, with an explanation for every answer |
-| Listen | Dictation with word-by-word checking, and sound pairs (ship/sheep, light/right...) |
+| Listen | Dictation with word-by-word checking; 8 audio stories and conversations (A2 to B2) with a voice per speaker, a hidden transcript and comprehension questions; and sound pairs (ship/sheep, light/right...) |
 | Speak | Read a sentence aloud; the words that were understood turn green |
 | AI tutor | Role-play conversations with corrections, and a writing checker |
 
@@ -41,7 +41,7 @@ account instead and no key is needed.
 |---|---|
 | `index.html` | Page layout and styles |
 | `app.js` | App logic |
-| `data.js` | Lesson content: words, reading passages, grammar questions, sentences, sound pairs, tutor scenarios |
+| `data.js` | Lesson content: words, reading passages, audio stories, grammar questions, sentences, sound pairs, tutor scenarios |
 | `sw.js`, `manifest.webmanifest`, `icon.svg` | Home-screen install and offline support |
 
 To add words or questions, edit `data.js` and follow the format of the existing entries.

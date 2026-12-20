@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Daily English</title>
-<meta name="claude:search" content="An English learning app for building vocabulary, grammar, listening and speaking skills, with an AI tutor for conversation practice and writing correction. Learners review flashcards with spaced repetition, read graded passages and answer comprehension questions, take grammar quizzes, type dictations, practise pronunciation with minimal pairs and track a daily streak. Bold red and white design with a word-of-the-day card. Similar to a language-learning or ESL study app.">
+<meta name="claude:search" content="An English learning app for building vocabulary, grammar, listening and speaking skills, with an AI tutor for conversation practice and writing correction. Learners review flashcards with spaced repetition, read graded passages and answer comprehension questions, listen to short audio stories and conversations, take grammar quizzes, type dictations, practise pronunciation with minimal pairs and track a daily streak. Bold red and white design with a word-of-the-day card. Similar to a language-learning or ESL study app.">
 <meta name="theme-color" content="#d62718">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -150,7 +150,7 @@ td .icon{width:36px;height:36px}
 .diff .bad{color:var(--bad);text-decoration:line-through}
 .icard .diff .ok{color:#127a3f}.icard .diff .bad{color:#c4210f}.icard .diff .miss{background:#ffe2a6}
 .pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
-.pair{border-radius:16px;background:var(--tint);padding:14px}
+.pair{border-radius:16px;background:var(--card);padding:14px}
 .pair .row button{flex:1}
 .big{font-size:20px;font-weight:700}
 
@@ -196,6 +196,15 @@ td .icon{width:36px;height:36px}
 .qblock .opt{font-size:16px;min-height:48px;padding:10px 14px}
 .opt.picked{border-color:var(--ink);background:var(--tint)}
 @media(min-width:901px){.qside{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow-y:auto}}
+.lite .pcard{background:var(--tint);color:var(--ink)}
+.lite .pcard.on{background:var(--ink);color:var(--bg)}
+.sline{margin-top:10px;padding:6px 8px;margin-inline:-8px;border-radius:10px;display:flex;gap:10px;align-items:flex-start}
+.sline.now{background:color-mix(in srgb,var(--sun) 35%,transparent)}
+.sline p{flex:1;font-size:17px}
+.sline .icon{width:36px;height:36px}
+.who{display:inline-block;font-weight:700;margin-right:6px}
+.speakers{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.speakers span{font-size:14px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--tint)}
 footer{background:var(--red);color:#fff;font-size:14px}
 footer .wrap{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;padding-block:22px}
 .toggle{display:flex;align-items:center;gap:8px;font-weight:600;min-height:44px}
@@ -258,7 +267,7 @@ footer .wrap{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;
         </div>
         <div class="note">
           <h3>How XP works</h3>
-          <p style="margin-top:8px">Flashcard review: 2 XP each. Quiz answer: 3 XP if right, 1 if not. Dictation or speaking: up to 10 XP. Reading: 2 XP per correct answer. Tutor message or writing check: 5 XP.</p>
+          <p style="margin-top:8px">Flashcard review: 2 XP each. Quiz answer: 3 XP if right, 1 if not. Dictation or speaking: up to 10 XP. Audio story: 2 XP per correct answer. Reading: 2 XP per correct answer. Tutor message or writing check: 5 XP.</p>
           <label class="toggle"><input type="checkbox" id="zhToggle" checked> Show Chinese translations (中文翻譯)</label>
           <label class="toggle">Voice speed
             <select id="rateSel" style="width:auto;min-height:40px;padding:6px 10px">
@@ -379,7 +388,25 @@ footer .wrap{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;
       </div>
     </div>
   </div>
-  <div class="band">
+  <div class="band lite">
+    <div class="wrap">
+      <div class="row" style="justify-content:space-between;align-items:flex-end">
+        <div>
+          <h2>Audio stories</h2>
+          <p class="muted" style="margin-top:6px">Read the questions first, then listen. The transcript stays hidden until you check your answers.</p>
+        </div>
+        <div class="chips" id="storyLv">
+          <button class="chip on" data-l="">All levels</button><button class="chip" data-l="A2">A2</button><button class="chip" data-l="B1">B1</button><button class="chip" data-l="B2">B2</button>
+        </div>
+      </div>
+      <div class="plist" id="slist"></div>
+      <div class="split" style="margin-top:22px">
+        <div class="panel" id="player"></div>
+        <div class="panel qside" id="stQs"></div>
+      </div>
+    </div>
+  </div>
+  <div class="band" style="background:var(--tint)">
     <div class="wrap">
       <div class="row" style="justify-content:space-between">
         <div>

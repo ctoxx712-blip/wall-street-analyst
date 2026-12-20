@@ -403,4 +403,181 @@ window.EN_DATA = {
       ]
     }
   ]
+  ,
+
+  /* Audio stories. sp: speakers (v = Claude voice: buttery, airy, glassy or rounded).
+     lines: [speaker, text]. In each question the correct option is first; the app shuffles. */
+  stories: [
+    {
+      id: "bakery", title: "At the Bakery", lv: "A2", kind: "Conversation",
+      sp: { R: { name: "Rosa", role: "baker", v: "airy" }, S: { name: "Sam", role: "customer", v: "buttery" } },
+      lines: [
+        ["R", "Good morning! What can I get for you?"],
+        ["S", "Hi. Can I have a loaf of whole wheat bread, please?"],
+        ["R", "Sure. Anything else?"],
+        ["S", "Yes, two croissants. Are they fresh?"],
+        ["R", "Very fresh. They came out of the oven ten minutes ago."],
+        ["S", "Great. How much is that?"],
+        ["R", "The bread is four dollars, and the croissants are two fifty each. So that's nine dollars altogether."],
+        ["S", "Here's ten."],
+        ["R", "Thank you. And here's your change, one dollar. Have a nice day!"],
+        ["S", "You too. Oh, wait. Are you open on Sundays?"],
+        ["R", "Yes, from eight until twelve."]
+      ],
+      qs: [
+        { q: "What does Sam buy?", o: ["A loaf of bread and two croissants", "Two loaves of bread", "A cake and a coffee", "Three croissants"], why: "Sam asks for a loaf of whole wheat bread and then two croissants." },
+        { q: "How much does Sam pay in total?", o: ["Nine dollars", "Ten dollars", "Four dollars", "Six dollars fifty"], why: "Four dollars for the bread plus two fifty for each croissant: nine dollars altogether." },
+        { q: "When were the croissants baked?", o: ["Ten minutes ago", "Yesterday evening", "An hour ago", "Early this morning"], why: "Rosa says they came out of the oven ten minutes ago." },
+        { q: "When does the bakery close on Sundays?", o: ["At twelve", "At eight", "At four", "It is closed on Sundays"], why: "It is open on Sundays from eight until twelve." }
+      ]
+    },
+    {
+      id: "directions", title: "Asking for Directions", lv: "A2", kind: "Conversation",
+      sp: { A: { name: "Ana", role: "visitor", v: "glassy" }, M: { name: "Mark", role: "local", v: "rounded" } },
+      lines: [
+        ["A", "Excuse me, could you help me? I'm looking for the city museum."],
+        ["M", "Sure, it's not far. Go straight down this street until you get to the traffic lights."],
+        ["A", "Straight to the traffic lights. Okay."],
+        ["M", "Then turn left. Walk past the post office, and the museum is on your right, next to a big park."],
+        ["A", "Left at the lights, past the post office, and it's on the right. How long does it take to walk there?"],
+        ["M", "About ten minutes."],
+        ["A", "Great. Do you know if it's open today?"],
+        ["M", "I think it's open every day except Monday. Today's Tuesday, so you're lucky."],
+        ["A", "Wonderful. Thank you so much!"],
+        ["M", "No problem. Enjoy your visit!"]
+      ],
+      qs: [
+        { q: "Where does Ana want to go?", o: ["The city museum", "The post office", "The train station", "A park"], why: "Her first line: \"I'm looking for the city museum.\"" },
+        { q: "Where should she turn left?", o: ["At the traffic lights", "At the post office", "At the park", "At the end of the street"], why: "Mark says go straight to the traffic lights, then turn left." },
+        { q: "What is next to the museum?", o: ["A big park", "The post office", "A bank", "A hotel"], why: "The museum is on the right, next to a big park." },
+        { q: "When is the museum closed?", o: ["On Mondays", "On Tuesdays", "On weekends", "Never"], why: "It is open every day except Monday." }
+      ]
+    },
+    {
+      id: "lucy", title: "Lucy's First Day", lv: "A2", kind: "Story",
+      sp: { N: { name: "Narrator", v: "rounded" } },
+      lines: [
+        ["N", "It was Lucy's first day at her new job in a bookshop. She woke up early, put on her favorite blue dress, and took the bus into town."],
+        ["N", "She arrived at a quarter to nine, fifteen minutes before the shop opened."],
+        ["N", "Her manager, Mr. Davies, showed her around. He explained how to use the cash register and where the different kinds of books were."],
+        ["N", "In the afternoon, a little boy asked Lucy for a book about dinosaurs. She found three for him, and he chose the one with the biggest pictures."],
+        ["N", "At six o'clock, Lucy walked home. Her feet hurt, but she was smiling. She already loved her new job."]
+      ],
+      qs: [
+        { q: "Where does Lucy work?", o: ["In a bookshop", "In a café", "In a school", "In a toy shop"], why: "It was her first day at her new job in a bookshop." },
+        { q: "What time did Lucy arrive?", o: ["8:45", "9:00", "8:15", "9:15"], why: "A quarter to nine is 8:45, fifteen minutes before the shop opened at nine." },
+        { q: "What did the little boy want?", o: ["A book about dinosaurs", "A book with no pictures", "A map of the town", "A cash register"], why: "He asked for a book about dinosaurs." },
+        { q: "How did Lucy feel at the end of the day?", o: ["Tired but happy", "Bored", "Angry with her manager", "Worried about tomorrow"], why: "Her feet hurt, but she was smiling and loved her new job." }
+      ]
+    },
+    {
+      id: "weekend", title: "Planning a Weekend Trip", lv: "B1", kind: "Conversation",
+      sp: { N: { name: "Nina", role: "friend", v: "airy" }, J: { name: "Jake", role: "friend", v: "buttery" } },
+      lines: [
+        ["N", "So, are we still going to the mountains this weekend?"],
+        ["J", "I hope so, but have you seen the weather forecast? It says it's going to rain on Saturday."],
+        ["N", "Oh no. What about Sunday?"],
+        ["J", "Sunday looks much better. Sunny in the morning, a bit cloudy later."],
+        ["N", "Then why don't we go on Sunday instead? We could leave early, around seven, and be back by dinner."],
+        ["J", "That works for me. Should we drive or take the train?"],
+        ["N", "The train is cheaper, and we won't have to worry about parking."],
+        ["J", "Good point. I'll book the tickets tonight. Can you bring some snacks?"],
+        ["N", "Sure, I'll make sandwiches too. And don't forget your hiking boots this time!"],
+        ["J", "Ha, I won't. I learned my lesson last time."]
+      ],
+      qs: [
+        { q: "Why do they change their plan?", o: ["Rain is expected on Saturday", "The train is full", "Nina has to work", "The mountains are closed"], why: "Jake says the forecast shows rain on Saturday." },
+        { q: "When will they leave?", o: ["Around seven on Sunday morning", "On Saturday afternoon", "On Sunday evening", "On Friday night"], why: "Nina suggests leaving early on Sunday, around seven." },
+        { q: "Why do they choose the train?", o: ["It's cheaper and there's no parking problem", "It's faster than driving", "Jake doesn't have a car", "Nina doesn't like driving"], why: "Nina says the train is cheaper and they won't have to worry about parking." },
+        { q: "What will Jake do tonight?", o: ["Book the tickets", "Make sandwiches", "Buy hiking boots", "Check the forecast again"], why: "Jake says, \"I'll book the tickets tonight.\"" },
+        { q: "What does Jake mean by \"I learned my lesson last time\"?", o: ["He forgot his boots on a previous trip", "He took a hiking class", "He is a teacher", "He has never been hiking"], why: "Nina reminds him not to forget his boots \"this time\", so he forgot them before." }
+      ]
+    },
+    {
+      id: "doctor", title: "Calling the Doctor's Office", lv: "B1", kind: "Conversation",
+      sp: { R: { name: "Receptionist", v: "glassy" }, A: { name: "Alex", role: "patient", v: "rounded" } },
+      lines: [
+        ["R", "Good morning, Riverside Medical Center. How can I help you?"],
+        ["A", "Hello, I'd like to make an appointment with Dr. Patel, please."],
+        ["R", "Of course. Are you a registered patient?"],
+        ["A", "Yes, my name is Alex Wong."],
+        ["R", "Thank you, Mr. Wong. And what's the problem?"],
+        ["A", "I've had a bad cough for about two weeks, and it isn't getting any better."],
+        ["R", "I see. Dr. Patel is fully booked today, but she has an opening tomorrow at ten thirty. Or Dr. Kim could see you this afternoon at four fifteen."],
+        ["A", "I'd rather not wait. I'll take the appointment this afternoon."],
+        ["R", "Okay, that's four fifteen with Dr. Kim. Please arrive ten minutes early, and bring a list of any medicine you're taking."],
+        ["A", "Will do. Thank you very much."]
+      ],
+      qs: [
+        { q: "Why is Alex calling?", o: ["To make an appointment", "To cancel an appointment", "To ask about medicine prices", "To change his address"], why: "He says, \"I'd like to make an appointment.\"" },
+        { q: "How long has Alex had a cough?", o: ["About two weeks", "Two days", "A month", "Since yesterday"], why: "He has had a bad cough for about two weeks." },
+        { q: "Why can't Alex see Dr. Patel today?", o: ["She is fully booked", "She is on holiday", "She is sick", "He isn't a registered patient"], why: "The receptionist says Dr. Patel is fully booked today." },
+        { q: "When is Alex's appointment?", o: ["4:15 this afternoon", "10:30 tomorrow", "10:30 this morning", "4:50 this afternoon"], why: "He chooses Dr. Kim at four fifteen this afternoon because he'd rather not wait." },
+        { q: "What should Alex bring?", o: ["A list of medicine he is taking", "His passport", "A letter from Dr. Patel", "His insurance payment"], why: "The receptionist asks him to bring a list of any medicine he's taking." }
+      ]
+    },
+    {
+      id: "train", title: "The Wrong Train", lv: "B1", kind: "Story",
+      sp: { N: { name: "Narrator", v: "buttery" } },
+      lines: [
+        ["N", "Last spring, Daniel was traveling around Japan on his own. One morning in Tokyo, he was in a hurry to catch a train to Kyoto."],
+        ["N", "He ran onto the platform, saw a train about to leave, and jumped on just before the doors closed. He felt very pleased with himself, until he looked at the screen above the door."],
+        ["N", "The train was going north, to Sendai, not west to Kyoto. Daniel panicked. He didn't speak much Japanese, and he had a hotel booked in Kyoto that night."],
+        ["N", "An elderly woman sitting next to him noticed his worried face. Using a few English words and a lot of gestures, she explained that he should get off at the next stop and take a train back to Tokyo."],
+        ["N", "She even wrote the platform number on a piece of paper for him."],
+        ["N", "Daniel arrived in Kyoto three hours late, but he wasn't upset. He says that meeting that kind stranger was the best part of the whole trip."]
+      ],
+      qs: [
+        { q: "Why did Daniel get on the wrong train?", o: ["He was in a hurry and didn't check", "The signs were only in Japanese", "A friend told him to", "His train was cancelled"], why: "He was in a hurry and jumped on a train just before the doors closed." },
+        { q: "Where was the train going?", o: ["Sendai", "Kyoto", "Osaka", "Back to Tokyo"], why: "The screen showed it was going north, to Sendai." },
+        { q: "How did the woman help him?", o: ["She explained what to do and wrote down the platform number", "She drove him to Kyoto", "She called his hotel", "She bought him a new ticket"], why: "She told him to get off at the next stop and wrote the platform number for him." },
+        { q: "How late did Daniel arrive in Kyoto?", o: ["Three hours", "Thirty minutes", "One day", "He wasn't late"], why: "He arrived three hours late." },
+        { q: "How does Daniel feel about the experience now?", o: ["Positive: it was the best part of the trip", "He is still angry", "He never wants to visit Japan again", "He is embarrassed to talk about it"], why: "He says meeting the kind stranger was the best part of the whole trip." }
+      ]
+    },
+    {
+      id: "sleep", title: "Why Sleeping In Can Make You Tired", lv: "B2", kind: "Podcast",
+      sp: { H: { name: "Host", v: "glassy" } },
+      lines: [
+        ["H", "Welcome back to Everyday Science. Today's question comes from a listener who asks: why do I feel worse after sleeping in on weekends?"],
+        ["H", "It's a great question, because sleeping longer sounds like it should make us feel better. The answer has to do with your body clock."],
+        ["H", "Your body follows a roughly twenty-four-hour rhythm that controls when you feel sleepy and when you feel alert."],
+        ["H", "If you go to bed at eleven and get up at seven during the week, but then stay up until two and sleep until ten on Saturday, your body clock shifts. On Monday morning, your alarm goes off at what feels like a much earlier time."],
+        ["H", "Some researchers call this social jet lag, because the effect is similar to flying across time zones."],
+        ["H", "So what can you do? Experts generally suggest keeping your sleep and wake times within about an hour of your weekday schedule, and getting some daylight soon after you wake up."],
+        ["H", "It may not sound like much fun, but your Monday self will thank you."]
+      ],
+      qs: [
+        { q: "What is the listener's question about?", o: ["Feeling worse after sleeping in on weekends", "How to fall asleep faster", "Why people dream", "How much sleep children need"], why: "The listener asks why they feel worse after sleeping in on weekends." },
+        { q: "What controls when we feel sleepy or alert?", o: ["Our body clock", "The weather", "The food we eat", "Our alarm clock"], why: "The host explains that a roughly 24-hour body rhythm controls this." },
+        { q: "Why is it called \"social jet lag\"?", o: ["The effect is like flying across time zones", "People feel it at parties", "It only affects travelers", "It happens on planes"], why: "The host says the effect is similar to flying across time zones." },
+        { q: "What do experts suggest?", o: ["Keeping sleep times within about an hour of your weekday schedule", "Sleeping as long as possible on weekends", "Avoiding daylight in the morning", "Staying up late on Sundays"], why: "The host gives this advice, plus getting daylight soon after waking." },
+        { q: "What does \"your Monday self will thank you\" mean?", o: ["You will feel better on Monday", "You should write a thank-you note", "Monday will be a holiday", "You will sleep all day on Monday"], why: "It's a friendly way of saying the advice will help you feel better at the start of the week." }
+      ]
+    },
+    {
+      id: "decision", title: "A Difficult Decision", lv: "B2", kind: "Conversation",
+      sp: { B: { name: "Ben", role: "colleague", v: "rounded" }, M: { name: "Maya", role: "colleague", v: "airy" } },
+      lines: [
+        ["B", "You look like you've got something on your mind."],
+        ["M", "I do, actually. I've been offered a job in Singapore."],
+        ["B", "Wow, congratulations! That's huge. So why the long face?"],
+        ["M", "It's a fantastic opportunity. The salary is better, and I'd be leading my own team. But it means leaving my family and friends behind."],
+        ["B", "That's a tough one. How long is the contract?"],
+        ["M", "Two years, with the option to extend."],
+        ["B", "Well, two years isn't forever. And flights home aren't that expensive if you book ahead."],
+        ["M", "True. I just worry that I'll regret it if I say no, but I'll be lonely if I say yes."],
+        ["B", "Have you talked it through with your family?"],
+        ["M", "Not yet. I wanted to get my own thoughts straight first."],
+        ["B", "If it helps, I think you'd be brilliant at it. But whatever you decide, make sure it's what you want, not what you think you should do."]
+      ],
+      qs: [
+        { q: "What news does Maya share?", o: ["She has been offered a job in Singapore", "She is getting married", "She has lost her job", "She is moving to another team in the office"], why: "Maya says, \"I've been offered a job in Singapore.\"" },
+        { q: "What does Ben mean by \"Why the long face?\"", o: ["Why do you look unhappy?", "Why are you tired?", "Why are you late?", "Why are you laughing?"], why: "A long face is an idiom for looking sad or worried." },
+        { q: "Which of these is NOT mentioned as a good thing about the job?", o: ["Shorter working hours", "A better salary", "Leading her own team", "It's a fantastic opportunity"], why: "Maya mentions the opportunity, the salary and leading a team, but not working hours." },
+        { q: "How long is the contract?", o: ["Two years, with an option to extend", "Six months", "Five years", "It has no end date"], why: "Maya says two years, with the option to extend." },
+        { q: "What is Ben's main advice?", o: ["Choose what she really wants", "Turn down the offer", "Accept immediately", "Let her family decide"], why: "He says to make sure it's what she wants, not what she thinks she should do." }
+      ]
+    }
+  ]
 };
