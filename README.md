@@ -19,6 +19,12 @@ range rather than a single number.
 | `wrangler.toml` | Cloudflare deployment config |
 | `render.yaml` | Render deployment config |
 
+## Also in this repo: Daily English
+
+`docs/english/` holds a separate English-learning app (flashcards, quizzes, dictation,
+speaking practice and an AI tutor) that installs on a phone's home screen. See
+[docs/english/README.md](docs/english/README.md).
+
 ## Security model
 
 The Anthropic API key is **only ever stored server-side** - as a Cloudflare Secret, a

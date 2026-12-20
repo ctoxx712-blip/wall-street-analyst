@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daily English</title>
+<meta name="claude:search" content="An English learning app for building vocabulary, grammar, listening and speaking skills, with an AI tutor for conversation practice and writing correction. Learners review flashcards with spaced repetition, take grammar quizzes, type dictations, practise pronunciation with minimal pairs and track a daily streak. Bold red and white design with a word-of-the-day card. Similar to a language-learning or ESL study app.">
+<meta name="theme-color" content="#d62718">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#150d0c);--ink:light-dark(#16130f,#f6eee9);--mute:light-dark(#6b625b,#b5a7a0);
+  --red:light-dark(#d62718,#e8392a);--redink:#ffffff;--tint:light-dark(#fdeae6,#2a1714);--line:light-dark(#eadbd6,#3a2621);
+  --sun:#ffc93c;--card:light-dark(#ffffff,#211513);--ok:light-dark(#127a3f,#5fd08f);--bad:light-dark(#c4210f,#ff7a6a);
+  --serif:"Young Serif",Georgia,"Times New Roman",serif;--sans:Figtree,system-ui,-apple-system,"Segoe UI","PingFang HK","Microsoft JhengHei",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:21px}
+p{margin:0}
+a{color:inherit}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
+.muted{color:var(--mute)}
+.small{font-size:14px}
+.hide{display:none!important}
+
+/* top bar */
+header{position:sticky;top:0;z-index:5;background:var(--red);color:var(--redink);padding-top:env(safe-area-inset-top,0px)}
+header .wrap{display:flex;align-items:center;gap:16px;min-height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:22px;text-decoration:none;white-space:nowrap}
+.brand svg{flex:none}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+nav::-webkit-scrollbar{display:none}
+nav a{flex:none;text-decoration:none;padding:9px 14px;border-radius:999px;font-weight:600;font-size:15px;min-height:40px;display:flex;align-items:center}
+nav a:hover{background:rgba(255,255,255,.14)}
+nav a.on{background:#fff;color:#16130f}
+.stat{display:flex;gap:14px;font-weight:600;font-size:14px;white-space:nowrap}
+@media(max-width:760px){header .wrap{flex-wrap:wrap;gap:4px 12px;padding-bottom:8px}nav{order:3;width:100%;margin:0}.stat{margin-left:auto}}
+
+/* bands */
+.band{padding-block:clamp(28px,4vw,56px)}
+.hero{background:var(--red);color:var(--redink)}
+.hero .muted{color:rgba(255,255,255,.82)}
+.view{display:none}.view.on{display:block}
+.grid2{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+
+/* buttons */
+.btn{border:0;border-radius:12px;padding:11px 18px;min-height:44px;font-weight:700;background:var(--ink);color:var(--bg);display:inline-flex;align-items:center;gap:8px;justify-content:center;text-decoration:none}
+.btn.red{background:var(--red);color:#fff}
+.btn.sun{background:var(--sun);color:#16130f}
+.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.btn.soft{background:var(--tint);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.icon{width:44px;height:44px;border-radius:50%;border:0;background:var(--tint);color:var(--ink);display:inline-grid;place-items:center;flex:none}
+.hero .icon{background:rgba(255,255,255,.16);color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:0;border-radius:999px;padding:8px 14px;min-height:40px;background:var(--tint);color:var(--ink);font-weight:600;font-size:15px}
+.chip.on{background:var(--ink);color:var(--bg)}
+.hero .chip{background:rgba(255,255,255,.16);color:#fff}.hero .chip.on{background:#fff;color:#16130f}
+@media(max-width:820px){.study .grid2>div:first-child{order:2}}
+
+/* index card: the main picture */
+.cardstack{position:relative;padding:14px 14px 0 0}
+.cardstack::before,.cardstack::after{content:"";position:absolute;inset:0 0 14px 14px;border-radius:18px;background:#fff;opacity:.35;transform:rotate(3deg)}
+.cardstack::after{opacity:.6;transform:rotate(-2deg)}
+.icard{position:relative;z-index:1;background:#fff;color:#16130f;border-radius:18px;padding:clamp(22px,3vw,34px);box-shadow:0 18px 40px rgba(60,0,0,.28);
+  background-image:repeating-linear-gradient(transparent 0 35px,#f1dcd7 35px 36px);background-position:0 78px}
+.icard::before{content:"";position:absolute;top:0;bottom:0;left:clamp(14px,2vw,22px);width:2px;background:#f4a59c}
+.icard .kick{font-size:14px;font-weight:700;color:#d62718}
+.icard .word{font-family:var(--serif);font-size:clamp(38px,6vw,60px);line-height:1.05;margin:4px 0 2px;overflow-wrap:anywhere}
+.icard .ipa{color:#6b625b;font-size:17px}
+.icard .def{font-size:18px;margin-top:14px}
+.icard .ex{font-style:italic;margin-top:8px;color:#3b332d}
+.icard .zh{margin-top:8px;color:#d62718;font-weight:600}
+.lvl{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:999px;background:#ffc93c;color:#16130f;vertical-align:middle}
+
+/* today */
+.ringwrap{display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin-top:22px}
+.ring{width:132px;height:132px;flex:none}
+.ring text{font-family:var(--sans);font-weight:700}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:26px;max-width:520px}
+.figs b{display:block;font-family:var(--serif);font-weight:400;font-size:36px;line-height:1}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:22px}
+.task{display:flex;gap:14px;align-items:center;padding:16px;border-radius:16px;background:var(--tint);text-decoration:none;min-height:84px}
+.task .tick{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;box-shadow:inset 0 0 0 2px var(--red);color:#fff}
+.task.done .tick{background:var(--red)}
+.task b{display:block;font-size:17px}
+.bars{display:flex;gap:8px;align-items:flex-end;height:120px;margin-top:18px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;font-size:13px;color:var(--mute)}
+.bars i{display:block;width:100%;max-width:46px;border-radius:8px 8px 3px 3px;background:var(--red);min-height:3px}
+.bars div.today span{color:var(--ink);font-weight:700}
+
+/* panels */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,28px)}
+.split{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){.split{grid-template-columns:minmax(0,1fr)}}
+.lead{font-size:18px;max-width:62ch}
+
+/* flashcards */
+.study .icard{min-height:320px;display:flex;flex-direction:column}
+.study .back{border-top:2px dashed #f1dcd7;margin-top:16px;padding-top:4px}
+.grade{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:18px}
+.grade button{border:0;border-radius:12px;min-height:56px;font-weight:700;line-height:1.2;padding:6px}
+.grade small{display:block;font-weight:500;font-size:13px;opacity:.85}
+.g1{background:#16130f;color:#fff}.g2{background:#ffe2a6;color:#16130f}.g3{background:#fff;color:#16130f;box-shadow:inset 0 0 0 2px #16130f}.g4{background:#ffc93c;color:#16130f}
+.hero .g3{box-shadow:none}
+.progress{height:8px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:14px}
+.progress i{display:block;height:100%;background:var(--sun);width:0;transition:width .3s}
+input[type=search],input[type=text],input[type=password],textarea,select{width:100%;font-size:16px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);min-height:46px}
+textarea{resize:vertical;min-height:140px;line-height:1.5}
+input:focus,textarea:focus,select:focus{border-color:var(--red);outline:none}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:600}
+td .icon{width:36px;height:36px}
+.status{font-size:13px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--tint);white-space:nowrap}
+.status.known{background:var(--red);color:#fff}
+.status.learning{background:var(--sun);color:#16130f}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+
+/* quiz */
+.qtext{font-family:var(--serif);font-size:clamp(24px,3.4vw,34px);line-height:1.2;margin:10px 0 20px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:560px){.opts{grid-template-columns:minmax(0,1fr)}}
+.opt{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:14px 16px;min-height:56px;text-align:left;font-weight:600;font-size:17px}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.opt:disabled{cursor:default}
+.why{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--tint)}
+.score{font-family:var(--serif);font-size:64px;line-height:1;color:var(--red)}
+
+/* listening */
+.diff span{padding:1px 3px;border-radius:5px}
+.diff .ok{color:var(--ok)}
+.diff .miss{background:color-mix(in srgb,var(--sun) 45%,transparent);text-decoration:underline}
+.diff .bad{color:var(--bad);text-decoration:line-through}
+.icard .diff .ok{color:#127a3f}.icard .diff .bad{color:#c4210f}.icard .diff .miss{background:#ffe2a6}
+.pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.pair{border-radius:16px;background:var(--tint);padding:14px}
+.pair .row button{flex:1}
+.big{font-size:20px;font-weight:700}
+
+/* speaking */
+.say{font-family:var(--serif);font-size:clamp(24px,3.6vw,36px);line-height:1.25}
+.say .hit{color:var(--ok)}
+.say .missw{color:var(--bad)}
+.mic{width:84px;height:84px;border-radius:50%;border:0;background:var(--red);color:#fff;display:grid;place-items:center;box-shadow:0 8px 22px rgba(214,39,24,.35)}
+.mic.live{animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 14px rgba(214,39,24,.15)}}
+@media(prefers-reduced-motion:reduce){.mic.live{animation:none}.progress i{transition:none}}
+
+/* tutor */
+.chat{display:flex;flex-direction:column;gap:12px;max-height:min(60vh,560px);overflow-y:auto;padding:4px 2px 8px}
+.msg{max-width:86%;padding:12px 15px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:var(--red);color:#fff;border-bottom-right-radius:5px}
+.msg.ai{align-self:flex-start;background:var(--tint);border-bottom-left-radius:5px}
+.msg .fix{display:block;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);font-size:15px}
+.msg .fix b{color:var(--red)}
+.msg .say-btn{margin-top:8px;background:transparent;border:0;padding:4px 0;font-weight:700;font-size:14px;color:var(--mute);display:flex;gap:6px;align-items:center;min-height:32px}
+.composer{display:flex;gap:8px;margin-top:12px;align-items:flex-end}
+.composer textarea{min-height:52px;height:52px}
+.issues{display:grid;gap:10px;margin-top:14px}
+.issue{padding:12px 14px;border-radius:14px;background:var(--tint)}
+.issue s{color:var(--bad)}
+.issue ins{color:var(--ok);text-decoration:none;font-weight:700}
+.note{padding:14px 16px;border-radius:14px;background:var(--tint)}
+footer{background:var(--red);color:#fff;font-size:14px}
+footer .wrap{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;padding-block:22px}
+.toggle{display:flex;align-items:center;gap:8px;font-weight:600;min-height:44px}
+.toggle input{width:20px;height:20px;accent-color:var(--red)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="#today" aria-label="Daily English home">
+      <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="10" width="46" height="40" rx="7" fill="#fff" transform="rotate(-6 29 30)"/><rect x="12" y="14" width="46" height="40" rx="7" fill="#ffc93c"/><text x="35" y="44" text-anchor="middle" font-family="Georgia,serif" font-size="28" fill="#16130f">Aa</text></svg>
+      Daily English
+    </a>
+    <nav id="nav" aria-label="Sections">
+      <a href="#today">Today</a><a href="#words">Words</a><a href="#grammar">Quiz</a><a href="#listen">Listen</a><a href="#speak">Speak</a><a href="#tutor">AI tutor</a>
+    </nav>
+    <div class="stat" aria-live="polite"><span id="hdrStreak">0-day streak</span><span id="hdrXp">0 XP</span></div>
+  </div>
+</header>
+
+<main>
+<!-- TODAY -->
+<section class="view" id="v-today">
+  <div class="hero band">
+    <div class="wrap grid2">
+      <div>
+        <p class="muted" id="todayDate">Today</p>
+        <h1 id="greet">A little English every day</h1>
+        <p class="lead" style="margin-top:12px">Short daily sessions beat long weekly ones. Finish today's plan to keep your streak going.</p>
+        <div class="ringwrap">
+          <svg class="ring" id="ring" viewBox="0 0 120 120" role="img" aria-label="Daily goal progress"></svg>
+          <div>
+            <p class="big" id="goalText">0 of 30 XP today</p>
+            <label class="toggle" style="color:#fff">Daily goal
+              <select id="goalSel" style="width:auto;min-height:40px;padding:6px 10px;background:#fff;color:#16130f;border:0">
+                <option value="20">20 XP (casual)</option><option value="30">30 XP (regular)</option><option value="50">50 XP (serious)</option><option value="80">80 XP (intense)</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="figs">
+          <div><b id="fStreak">0</b>day streak</div>
+          <div><b id="fKnown">0</b>words known</div>
+          <div><b id="fXp">0</b>total XP</div>
+        </div>
+      </div>
+      <div class="cardstack">
+        <div class="icard" id="wotd"></div>
+      </div>
+    </div>
+  </div>
+  <div class="band">
+    <div class="wrap">
+      <h2>Today's plan</h2>
+      <div class="plan" id="plan"></div>
+      <div class="split" style="margin-top:36px">
+        <div>
+          <h3>Your last 7 days</h3>
+          <div class="bars" id="week"></div>
+        </div>
+        <div class="note">
+          <h3>How XP works</h3>
+          <p style="margin-top:8px">Flashcard review: 2 XP each. Quiz answer: 3 XP if right, 1 if not. Dictation or speaking: up to 10 XP. Tutor message or writing check: 5 XP.</p>
+          <label class="toggle"><input type="checkbox" id="zhToggle" checked> Show Chinese translations (中文翻譯)</label>
+          <label class="toggle">Voice speed
+            <select id="rateSel" style="width:auto;min-height:40px;padding:6px 10px">
+              <option value="0.75">Slow</option><option value="0.9">Relaxed</option><option value="1">Normal</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WORDS -->
+<section class="view" id="v-words">
+  <div class="hero band study">
+    <div class="wrap grid2">
+      <div>
+        <h1>Flashcards</h1>
+        <p class="lead muted" style="margin-top:10px" id="studyInfo">Cards you know well come back less often. Cards you miss come back soon.</p>
+        <div class="progress" aria-hidden="true"><i id="studyBar"></i></div>
+        <p style="margin-top:18px;font-weight:600">New words from</p>
+        <div class="chips" id="topicChips" style="margin-top:8px"></div>
+        <p class="small muted" style="margin-top:14px">Keys: Space shows the answer, 1 to 4 grade the card, P plays the word.</p>
+      </div>
+      <div>
+        <div class="cardstack"><div class="icard" id="studyCard"></div></div>
+        <div id="studyActions"></div>
+      </div>
+    </div>
+  </div>
+  <div class="band">
+    <div class="wrap">
+      <div class="row" style="justify-content:space-between">
+        <h2>Word list</h2>
+        <div style="flex:1;max-width:360px;min-width:200px"><input type="search" id="wordSearch" placeholder="Search words or meanings" aria-label="Search words"></div>
+      </div>
+      <p class="muted small" id="listCount" style="margin-top:8px"></p>
+      <div style="margin-top:12px">
+        <table class="stack" id="wordTable">
+          <thead><tr><th>Word</th><th>Meaning</th><th>Level</th><th>Status</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section class="view" id="v-grammar">
+  <div class="band">
+    <div class="wrap split">
+      <div class="panel" id="quizBox"></div>
+      <div>
+        <h1>Quiz</h1>
+        <p class="lead" style="margin-top:10px">Eight questions per round. Every answer comes with a short explanation.</p>
+        <div class="chips" style="margin-top:16px" id="quizMode">
+          <button class="chip on" data-m="grammar">Grammar</button>
+          <button class="chip" data-m="vocab">Word meanings</button>
+          <button class="chip" data-m="reverse">Find the word</button>
+        </div>
+        <div class="note" style="margin-top:20px">
+          <p class="big" id="quizStats">No answers yet</p>
+          <p class="muted small" style="margin-top:4px">All-time accuracy</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LISTEN -->
+<section class="view" id="v-listen">
+  <div class="hero band">
+    <div class="wrap grid2">
+      <div>
+        <h1>Dictation</h1>
+        <p class="lead muted" style="margin-top:10px">Listen to a sentence, then type exactly what you hear. Play it as many times as you need.</p>
+        <div class="row" style="margin-top:20px">
+          <button class="btn sun" id="dPlay"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>Play</button>
+          <button class="btn ghost" id="dSlow">Play slowly</button>
+          <button class="btn ghost" id="dNext">New sentence</button>
+        </div>
+      </div>
+      <div class="icard">
+        <p class="kick" id="dNum">Sentence 1</p>
+        <label for="dInput" class="small" style="display:block;margin:10px 0 6px;color:#6b625b">Type what you hear</label>
+        <textarea id="dInput" rows="3" style="min-height:96px;background:#fff;color:#16130f;border-color:#f1dcd7" placeholder="Type here…"></textarea>
+        <div class="row" style="margin-top:12px"><button class="btn red" id="dCheck">Check</button><button class="btn soft" id="dShow" style="background:#fdeae6;color:#16130f">Show answer</button></div>
+        <div id="dResult" style="margin-top:14px"></div>
+      </div>
+    </div>
+  </div>
+  <div class="band">
+    <div class="wrap">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <h2>Sound pairs</h2>
+          <p class="muted" style="margin-top:6px">Hear the difference between sounds that are easy to mix up.</p>
+        </div>
+        <button class="btn red" id="pairTest">Test my ears</button>
+      </div>
+      <div class="panel hide" id="pairQuiz" style="margin-top:16px"></div>
+      <div class="pairs" id="pairs" style="margin-top:16px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- SPEAK -->
+<section class="view" id="v-speak">
+  <div class="band">
+    <div class="wrap split">
+      <div class="panel">
+        <p class="muted small" id="sNum">Sentence 1</p>
+        <p class="say" id="sText" style="margin-top:10px"></p>
+        <div class="row" style="margin-top:22px;gap:16px">
+          <button class="mic" id="sMic" aria-label="Start speaking"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+          <button class="btn soft" id="sPlay">Hear it first</button>
+          <button class="btn soft" id="sNext">Next sentence</button>
+        </div>
+        <p class="muted" id="sHeard" style="margin-top:16px;min-height:26px"></p>
+        <div id="sResult" style="margin-top:8px"></div>
+        <div id="sSelf" class="hide" style="margin-top:16px">
+          <p class="muted">Listen, repeat it aloud, then rate how it went:</p>
+          <div class="row" style="margin-top:10px"><button class="btn soft" data-self="4">Hard</button><button class="btn soft" data-self="7">OK</button><button class="btn red" data-self="10">Easy</button></div>
+        </div>
+      </div>
+      <div>
+        <h1>Speaking</h1>
+        <p class="lead" style="margin-top:10px">Press the microphone and read the sentence aloud. Words that were understood turn green.</p>
+        <p class="note" style="margin-top:18px" id="sNote">Tip: speak at a natural pace and link words together, as in "I'd like to" rather than "I. Would. Like. To."</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TUTOR -->
+<section class="view" id="v-tutor">
+  <div class="band">
+    <div class="wrap">
+      <div class="row" style="justify-content:space-between;align-items:flex-end">
+        <div>
+          <h1>AI tutor</h1>
+          <p class="lead" style="margin-top:10px">Practise real conversations, or get your writing corrected with clear explanations.</p>
+        </div>
+        <div class="chips" id="tutorMode">
+          <button class="chip on" data-m="chat">Conversation</button>
+          <button class="chip" data-m="write">Writing check</button>
+        </div>
+      </div>
+      <div id="aiGate" class="note hide" style="margin-top:20px"></div>
+
+      <div id="tChat" class="split" style="margin-top:22px">
+        <div class="panel">
+          <div class="chat" id="chatLog" aria-live="polite"></div>
+          <form class="composer" id="chatForm">
+            <button type="button" class="icon hide" id="chatMic" aria-label="Speak your reply"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+            <textarea id="chatInput" placeholder="Type your reply in English…" aria-label="Your message"></textarea>
+            <button class="btn red" id="chatSend" type="submit">Send</button>
+          </form>
+          <button class="btn soft hide" id="chatStop" style="margin-top:8px">Stop</button>
+        </div>
+        <div>
+          <h3>Choose a situation</h3>
+          <div class="chips" id="scenarios" style="margin-top:12px"></div>
+          <h3 style="margin-top:24px">Your level</h3>
+          <div class="chips" id="levels" style="margin-top:12px">
+            <button class="chip" data-l="A2">Beginner (A2)</button><button class="chip on" data-l="B1">Intermediate (B1)</button><button class="chip" data-l="B2">Upper (B2)</button><button class="chip" data-l="C1">Advanced (C1)</button>
+          </div>
+          <p class="note" style="margin-top:24px">The tutor stays in character and keeps replies short. When you make a mistake, a correction appears under its reply.</p>
+        </div>
+      </div>
+
+      <div id="tWrite" class="split hide" style="margin-top:22px">
+        <div class="panel">
+          <label for="wInput" class="big">Your writing</label>
+          <p class="muted small" id="wPrompt" style="margin-top:4px">Write anything, or pick a topic.</p>
+          <textarea id="wInput" style="margin-top:10px;min-height:200px" placeholder="Write a few sentences in English…"></textarea>
+          <div class="row" style="margin-top:12px;justify-content:space-between">
+            <span class="muted small" id="wCount">0 words</span>
+            <button class="btn red" id="wCheck">Check my writing</button>
+          </div>
+        </div>
+        <div>
+          <h3>Need a topic?</h3>
+          <div class="chips" id="prompts" style="margin-top:12px"></div>
+          <div id="wResult" style="margin-top:20px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Daily English · progress is saved automatically</span>
+    <span id="saveState"></span>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
